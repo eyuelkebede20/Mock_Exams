@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exit Exam 2026 — Mock Quiz</title>
+<style>
+:root{
+  --navy:#16304f;--deep:#0e2138;--paper:#f7f3ea;--card:#fff;--ink:#22272e;
+  --ok:#1e7d4e;--bad:#b3261e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:var(--paper);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(135deg,var(--deep),var(--navy));color:#fff;padding:34px 20px 26px;text-align:center;}
+.stats{font-size:1.2rem;margin-top:10px;}
+.chips{display:flex;gap:10px;justify-content:center;margin:20px;flex-wrap:wrap;padding:0 15px;}
+.chip{padding:8px 16px;border-radius:20px;background:#e5e7eb;cursor:pointer;border:none;font-weight:bold;}
+.chip:hover{background:#d1d5db;}
+.chip.on{background:var(--navy);color:#fff;}
+#quiz{max-width:800px;margin:0 auto;padding:20px;}
+.q{background:var(--card);padding:20px;margin-bottom:20px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.q h3{margin-bottom:15px;color:var(--deep); font-size: 1.1rem;}
+.opt{display:block;padding:12px;margin:8px 0;background:#f3f4f6;border-radius:4px;cursor:pointer;border:1px solid transparent;}
+.opt:hover{background:#e5e7eb;}
+.opt.correct{background:#d1fae5;border-color:#10b981;}
+.opt.wrong{background:#fee2e2;border-color:#ef4444;}
+.mk{font-weight:bold;margin-right:5px;}
+.verdict{margin-top:10px;font-weight:bold;}
+.verdict.ok{color:var(--ok);}
+.verdict.bad{color:var(--bad);}
+.exp{margin-top:15px;padding:15px;background:#e0f2fe;border-left:4px solid #0284c7;display:none;font-size:0.95rem;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exit Exam 2026 — Mock Quiz</h1>
+  <div class="stats">Score: <span id="sc">0</span> / <span id="at">0</span></div>
+</header>
+
+<div class="chips" id="filter-chips">
+  <button class="chip on" data-f="A" onclick="applyFilter('A')">All Courses</button>
+</div>
+
+<div id="quiz"></div>
+
+<script>
+const COURSES = [
+  {
+    course: "Heat Transfer",
+    questions: [
+      { q: "In steady-state one-dimensional heat conduction, temperature distribution remains:", options: ["Independent of time", "constant with time", "varying with position only", "dependent on heat generation"], ans: 1, exp: "Steady-state implies no change with respect to time. It is not independent of time, time is simply a constant in the derivative. It varies with position in 1D." },
+      { q: "Finite difference method is used in heat transfer to:", options: ["Solve analytical equations directly", "eliminate boundary conditions", "approximate differential equations numerically", "Reduce material properties"], ans: 2, exp: "FDM discretizes continuous differential equations into algebraic approximations. It does not solve analytically, eliminate boundaries, or change properties." },
+      { q: "The primary purpose of using fins in heat transfer is to:", options: ["Reduce surface area", "Increase heat transfer rate", "Decrease thermal conductivity", "Maintain constant temperature"], ans: 1, exp: "Fins increase the surface area exposed to convection, thereby increasing the total heat transfer rate. They do not decrease conductivity or surface area." },
+      { q: "Fin efficiency is defined as:", options: ["ratio of actual heat transfer to ideal heat transfer", "Ratio of total heat transfer to fin volume", "Ratio of conduction to convection heat transfer", "Ratio of temperature to heat flux"], ans: 0, exp: "Efficiency is the actual heat transfer divided by the ideal heat transfer (if the entire fin were at the base temperature). The other ratios define different parameters." },
+      { q: "Nusselt number represents the ratio of:", options: ["Inertial to viscous forces", "Convective to conductive heat transfer", "Buoyancy to viscous forces", "Pressure to thermal forces"], ans: 1, exp: "Nu = hL/k. It compares convection to conduction across a fluid layer. Inertial/viscous is Reynolds. Buoyancy/viscous is Grashof." },
+      { q: "Reynolds number represents the ratio of:", options: ["Thermal to viscous forces", "Pressure to density forces", "Inertial to viscous forces", "Heat transfer to flow rate"], ans: 2, exp: "Re = (ρVD)/μ, which is inertial forces over viscous forces. It dictates flow regime (laminar vs turbulent)." },
+      { q: "Thermal boundary layer is defined as the region where:", options: ["Velocity changes significantly", "Temperature gradient exists near surface", "Pressure remains constant", "Density becomes uniform"], ans: 1, exp: "The thermal boundary layer is the fluid region where temperature changes from the surface temperature to the free-stream temperature. Velocity changes define the velocity boundary layer." },
+      { q: "In turbulent boundary layer, heat transfer rate is generally:", options: ["Higher than laminar flow", "Lower than laminar flow", "Equal to laminar flow", "Independent of flow regime"], ans: 0, exp: "Turbulent flow involves chaotic fluid mixing, which drastically increases the rate of convective heat transfer compared to smooth laminar layers." },
+      { q: "Effectiveness of a heat exchanger is defined as:", options: ["Ratio of actual heat transfer to maximum possible heat transfer", "Ratio of heat loss to heat gain", "Ratio of temperature difference to flow rate", "Ratio Of pressure drop to heat transfer"], ans: 0, exp: "Effectiveness (ε) measures performance against the theoretical maximum heat transfer constrained by thermodynamics." },
+      { q: "Counter flow heat exchanger is more efficient than parallel flow because:", options: ["Fluids flow in same direction", "Larger temperature difference is maintained", "Pressure drop is zero", "Flow becomes laminar"], ans: 1, exp: "Counter flow maintains a more uniform and larger average temperature difference (LMTD) along the entire length, maximizing heat transfer." }
+    ]
+  },
+  {
+    course: "Material Engineering",
+    questions: [
+      { q: "Engineering materials are selected primarily based on:", options: ["Availability of natural resources", "Suitability of material properties", "Convenience in transportation", "Cost involved in extraction"], ans: 1, exp: "Materials must first meet the mechanical and functional property requirements of the design before cost or logistics are considered." },
+      { q: "Engineering materials are commonly classified into:", options: ["Organic, inorganic, synthetic", "Solid, liquid, gaseous", "Metals, ceramics, polymers, and composite", "Elements, compounds, mixtures"], ans: 2, exp: "The standard engineering material classification relies on atomic bonding and structure, dividing them into metals, ceramics, polymers, and composites." },
+      { q: "Metallic bonding is best described by:", options: ["Localized electron pairs", "Delocalized electrons freely moving", "Electrostatic attraction between ions", "Weak intermolecular forces"], ans: 1, exp: "Metals consist of a lattice of positive ions surrounded by a 'sea' of delocalized, freely moving electrons. Localized is covalent; electrostatic is ionic." },
+      { q: "A vacancy defect in a crystal structure refers to:", options: ["Absence of an atom from its regular lattice position", "Presence of an extra atom", "Misalignment of crystal planes", "Formation of grain boundary"], ans: 0, exp: "A vacancy is a point defect where an atom is missing from its normal lattice site. Extra atoms are interstitial defects." },
+      { q: "Ductile fracture is characterized by:", options: ["Sudden failure without plastic deformation", "Crack propagation along grain boundaries", "Significant plastic deformation prior to failure", "Failure induced by cyclic loading"], ans: 2, exp: "Ductile materials undergo extensive plastic (permanent) deformation and necking before fracture. Sudden failure is brittle fracture." },
+      { q: "Yield strength of a material is defined as the stress at which:", options: ["Material fails suddenly", "Maximum elastic recovery is achieved", "Permanent plastic deformation begins", "Ultimate tensile strength is reached"], ans: 2, exp: "Yield strength marks the end of elastic behavior and the onset of plastic (permanent) deformation. Failure is ultimate/fracture strength." },
+      { q: "Chromium is added to steel primarily to improve:", options: ["Electrical conductivity", "Corrosion resistance", "Thermal expansion", "Material density reduction"], ans: 1, exp: "Chromium forms a passive oxide layer on the surface, which protects the steel from oxidation and corrosion (stainless steel)." },
+      { q: "Annealing is a heat treatment process used to:", options: ["Increase hardness", "Relieve internal stresses and improve material ductility", "Enhance corrosion resistance", "Induce brittleness"], ans: 1, exp: "Annealing involves heating and slow cooling to soften the material, refine grain structure, and relieve internal residual stresses. Hardening processes do the opposite." },
+      { q: "Ceramics are generally characterized by:", options: ["High ductility", "Low hardness", "High hardness and brittle fracture", "Moderate strength with elastic deformation"], ans: 2, exp: "Ceramics possess ionic/covalent bonds, making them extremely hard but brittle, with virtually no plastic deformation before failure." },
+      { q: "Rusting of iron is an example of:", options: ["Dry oxidation", "Galvanic corrosion", "Electrochemical corrosion in presence of moisture and oxygen", "Stress corrosion cracking"], ans: 2, exp: "Rusting requires an anode, cathode, and electrolyte (moisture) in the presence of oxygen, making it an electrochemical process." }
+    ]
+  },
+  {
+    course: "Fluid Mechanics",
+    questions: [
+      { q: "Hydrostatic pressure in a fluid at rest depends mainly on:", options: ["Fluid velocity magnitude", "Fluid depth and density", "Pipe diameter variation", "Flow turbulence intensity"], ans: 1, exp: "P = ρgh. Pressure in a static fluid depends strictly on fluid density (ρ), gravity (g), and depth (h). Velocity and turbulence are dynamic properties." },
+      { q: "Pascal's law states that pressure applied to a confined fluid is:", options: ["Transmitted equally in all directions", "Reduced along depth direction", "Dependent on velocity field", "Zero at free surface level"], ans: 0, exp: "Pascal's Law establishes that a pressure change in an enclosed fluid is transmitted undiminished to all portions of the fluid and container walls." },
+      { q: "Bernoulli's equation is valid primarily for:", options: ["Steady incompressible ideal flow", "Unsteady compressible viscous flow", "Turbulent high-loss flow system", "Static fluid pressure analysis"], ans: 0, exp: "The standard Bernoulli equation assumes steady, incompressible, frictionless (ideal/inviscid) flow along a streamline." },
+      { q: "Reynolds number is primarily used to determine:", options: ["Flow regime classification", "Fluid density variation", "Pipe wall thickness design", "Temperature gradient level"], ans: 0, exp: "Reynolds number (Re) predicts whether flow will be laminar, transitional, or turbulent based on inertial vs. viscous forces." },
+      { q: "Viscosity in a fluid primarily represents its resistance to:", options: ["Pressure transmission", "Velocity and deformation motion", "Thermal conductivity", "Mass density variation"], ans: 1, exp: "Viscosity is the internal friction of a fluid, causing resistance to shear stress and continuous deformation (flow)." },
+      { q: "The continuity equation is based on conservation of:", options: ["Energy balance principle", "Mass conservation law", "Momentum transfer law", "Heat transfer principle"], ans: 1, exp: "Continuity (A1V1 = A2V2 for incompressible) enforces that mass cannot be created or destroyed in a control volume." },
+      { q: "Flow separation occurs when fluid:", options: ["Sticks to surface completely", "Detaches from solid surface", "Becomes incompressible flow", "Maintains constant velocity"], ans: 1, exp: "Separation happens when the boundary layer travels against an adverse pressure gradient, loses momentum, and detaches from the surface." },
+      { q: "The mass flow of water is 500kg/s and flow with the speed of 2.5 m/s. Determine the area of the flow.", options: ["0.5 m²", "0.2 m²", "0.4 m²", "0.3 m²"], ans: 1, exp: "Mass flow = ρ * A * V. Assuming water ρ = 1000 kg/m³. 500 = 1000 * A * 2.5. A = 500 / 2500 = 0.2 m²." },
+      { q: "Water flows steadily through a pipe that splits into two branches. The inlet diameter is 10 cm with velocity 4 m/s. One outlet branch is 6 cm in diameter and has velocity 5 m/s. What is the velocity in the second branch with 4 cm diameter?", options: ["13.75 m/s", "4.5 m/s", "6.25 m/s", "11.5 m/s"], ans: 0, exp: "Q_in = Q1 + Q2. (π/4)*10²*4 = (π/4)*6²*5 + (π/4)*4²*V. 400 = 180 + 16V. 220 = 16V. V = 13.75 m/s." },
+      { q: "What is the hydraulic diameter of a rectangular duct whose cross section is 1 m by 25 cm?", options: ["25 cm", "40 cm", "50 cm", "75 cm"], ans: 1, exp: "Dh = 4 * Area / Perimeter. Area = 1 * 0.25 = 0.25 m². Perimeter = 2 * (1 + 0.25) = 2.5 m. Dh = 4 * 0.25 / 2.5 = 1 / 2.5 = 0.4 m = 40 cm." }
+    ]
+  },
+  {
+    course: "Strength of Materials",
+    questions: [
+      { q: "Which of the following describes the ratio of the change in length to the original length of a member subjected to an axial load?", options: ["Shear Strain", "Normal Strain", "Poisson's Ratio", "Modulus of Elasticity"], ans: 1, exp: "Normal strain is defined as deformation (change in length) divided by original length (ΔL/L)." },
+      { q: "A steel rod with a cross-sectional area of 200 mm² is subjected to an axial tensile force of 40 kN. What is the normal stress in the rod?", options: ["200 MPa", "20 MPa", "80 MPa", "400 MPa"], ans: 0, exp: "Stress = Force / Area = 40,000 N / 200 mm² = 200 N/mm² = 200 MPa." },
+      { q: "A structural member carries 100 kN with a Factor of Safety (FoS) of 2.0. If material yield strength is 400 MPa, what is the required cross-sectional area?", options: ["250 mm²", "500 mm²", "125 mm²", "1000 mm²"], ans: 1, exp: "Allowable stress = Yield / FoS = 400 / 2.0 = 200 MPa. Area = Force / Allowable Stress = 100,000 N / 200 N/mm² = 500 mm²." },
+      { q: "Where does the maximum bending stress occur in a beam subjected to a pure bending moment?", options: ["At the neutral axis", "At the centroid", "At the outermost fibers", "Uniformly across"], ans: 2, exp: "Bending stress (σ = My/I) is directly proportional to the distance from the neutral axis (y). It is maximum at the outermost fibers." },
+      { q: "For a beam with a circular cross-section, the maximum shear stress due to shear force V is given by:", options: ["(3V) / (2A)", "(4V) / (3A)", "V/A", "(2V)/A"], ans: 1, exp: "For a circular cross-section, the maximum shear stress at the neutral axis is 4/3 times the average shear stress (V/A)." },
+      { q: "If the length of a simply supported beam is doubled while keeping load P and rigidity EI constant, maximum deflection increases by a factor of:", options: ["2", "4", "8", "16"], ans: 2, exp: "Deflection is proportional to L³. If L is doubled, (2L)³ = 8L³, so deflection increases by a factor of 8." },
+      { q: "A 'point of zero moment' occurs on a beam where:", options: ["The shear force is maximum", "The beam changes from 'sagging' to 'hogging'", "Internal stress is uniform", "Deflection is maximum"], ans: 1, exp: "This is the point of contraflexure (inflection point), where the bending moment crosses zero and the beam curvature changes direction." },
+      { q: "In the context of beam bending, what is 'Flexural Rigidity'?", options: ["The ratio of stress to strain", "The product of E and I", "Maximum moment", "Area moment of inertia"], ans: 1, exp: "Flexural rigidity is EI. It measures the resistance of a beam to bending deformation." },
+      { q: "In thin wall cylinder the circumferential stress is", options: ["Half of longitudinal stress", "Double of longitudinal stress", "Triple of longitudinal stress", "Four times of longitudinal"], ans: 1, exp: "Hoop (circumferential) stress is PD/2t. Longitudinal stress is PD/4t. Therefore, circumferential is double the longitudinal." },
+      { q: "Which one of the following reduce the critical load in buckling of beam?", options: ["Increase modulus of elasticity", "Increase moment of inertia", "Decrease moment of inertia", "Decrease effective length"], ans: 2, exp: "Euler buckling load P = (π²EI)/(Le²). Decreasing the moment of inertia (I) directly reduces the critical load." }
+    ]
+  },
+  {
+    course: "Weapon Systems",
+    questions: [
+      { q: "Which of the following correctly classifies small arms based on operating systems?", options: ["Manual, Optical, Hydraulic", "Manual, Semi-automatic, Automatic", "Chemical, Electrical, Nuclear", "Fixed, Rotating, Sliding"], ans: 1, exp: "Small arms are classified by how their action cycles: manually operated, semi-automatic (one round per trigger pull), and fully automatic." },
+      { q: "In a gas-operated firearm, energy for cycling the action is derived from:", options: ["Recoil spring compression", "Expanding propellant gases", "Manual bolt operation", "Gravity force"], ans: 1, exp: "Gas-operated systems bleed high-pressure expanding propellant gas from the barrel to drive a piston or bolt carrier rearward." },
+      { q: "What is the primary feature of a recoil-operated system?", options: ["Uses electrical trigger", "Uses barrel and bolt recoil energy", "Requires external motor", "Uses compressed air"], ans: 1, exp: "Recoil operation uses the rearward kinetic energy generated by the cartridge firing (Newton's third law) to push the barrel and bolt backward together to cycle the action." },
+      { q: "What is the role of the extractor?", options: ["Loads cartridge", "Removes spent case from chamber", "Fires the cartridge", "Feeds ammunition"], ans: 1, exp: "The extractor is a claw that grips the rim of the fired cartridge case and pulls it rearward out of the chamber." },
+      { q: "Ejection occurs when:", options: ["Cartridge is fired", "Bolt moves forward", "Extracted case strikes ejector", "Trigger is pulled"], ans: 2, exp: "Ejection is the mechanical kick that throws the spent casing out of the receiver. It happens when the rearward-moving casing hits the fixed ejector." },
+      { q: "External energy source weapons operate using:", options: ["Chemical propellant only", "External mechanical or electrical energy", "Human force only", "Gravity"], ans: 1, exp: "Weapons like the M134 Minigun use external electrical motors to cycle the action, rather than relying on the gas or recoil of the fired rounds." },
+      { q: "Which component directly initiates firing?", options: ["Bolt", "Firing pin", "Extractor", "Ejector"], ans: 1, exp: "The firing pin strikes the primer of the cartridge, igniting the propellant and initiating the firing sequence." },
+      { q: "Which action best represents precision when firing?", options: ["Pulling the trigger quickly with force", "Jerking the trigger during firing", "Applying gradual and consistent pressure", "Releasing the trigger completely after each shot"], ans: 2, exp: "Precision marksmanship requires a smooth, steady squeeze of the trigger so the sights are not disturbed before the sear breaks." },
+      { q: "Modern small arms emphasize:", options: ["Increased weight", "Modularity and lightweight design", "Manual operation only", "Wooden construction"], ans: 1, exp: "Modern designs focus on polymers, aluminum alloys, and rail systems (Picatinny/M-LOK) to reduce weight and allow for modular accessory attachment." },
+      { q: "Modern firearms increasingly use:", options: ["Pure iron", "Polymer and composite materials", "Wood only", "Stone"], ans: 1, exp: "Polymers (like glass-filled nylon) are lightweight, highly durable, corrosion-resistant, and cheaper to mass-produce than forged metal parts." }
+    ]
+  },
+  {
+    course: "Measurement & Metrology",
+    questions: [
+      { q: "The fundamental purpose of measurement in engineering is to:", options: ["Estimate material cost", "Compare physical quantities with a standard reference value", "Improve aesthetic design", "Reduce production time"], ans: 1, exp: "Measurement is the process of comparing an unknown quantity to a predefined, standard reference unit." },
+      { q: "Accuracy in measurement refers to:", options: ["Closeness of measured value to true or actual value", "Repeatability of readings", "Least count of the measuring instrument", "Speed of obtaining measurement"], ans: 0, exp: "Accuracy is how close a reading is to the absolute true value. Precision is how repeatable the readings are." },
+      { q: "Precision in measurement indicates:", options: ["Agreement between measured and true values", "Closeness of repeated measurements to each other", "Error caused due to disturbances", "Difference between max and min"], ans: 1, exp: "Precision is the degree of mutual agreement among a series of individual measurements (repeatability)." },
+      { q: "A clearance fit occurs when:", options: ["Shaft size is always larger than hole size", "Hole size is always smaller than shaft size", "Shaft size is smaller than hole size", "Both have identical dimensions"], ans: 2, exp: "In a clearance fit, the maximum shaft diameter is always strictly smaller than the minimum hole diameter, ensuring loose assembly." },
+      { q: "The pitch of a screw thread is defined as:", options: ["Diameter across crests", "Distance between corresponding points on adjacent threads", "Angle between flanks", "Depth of thread"], ans: 1, exp: "Pitch is the linear distance from one point on a thread to the exact corresponding point on the next consecutive thread." },
+      { q: "Coordinate Measuring Machines (CMM) are used to:", options: ["Measure temperature variations", "Perform high-precision 3D dimensional inspection", "Determine material hardness", "Measure electrical conductivity"], ans: 1, exp: "CMMs use a probe to measure the physical geometrical characteristics of an object in 3D coordinate space." },
+      { q: "Which of the following is a fundamental requirement of measurement standards?", options: ["Portable and easily adaptable", "Accessible to public and low-cost", "Accurate, stable, and internationally accepted", "Subject to frequent updates"], ans: 2, exp: "Measurement standards must be rigorously accurate, permanently stable over time, and governed by international agreements." },
+      { q: "Alignment error occurs due to:", options: ["Wrong calculation", "Misalignment of instrument and workpiece", "Temperature variation", "Tool wear"], ans: 1, exp: "Also known as cosine error, this occurs when the axis of measurement is not perfectly parallel to the dimension being measured." },
+      { q: "What is the primary physical phenomenon responsible for the 'wringing' of slip gauges?", options: ["Induced magnetic forces", "Molecular adhesion and the surface tension of a thin oil film", "Thermal expansion", "Mechanical friction"], ans: 1, exp: "Wringing occurs due to the exclusion of air, molecular attraction (van der Waals forces), and surface tension of microscopic fluid layers between ultra-flat surfaces." },
+      { q: "A consistent positive deviation in all readings indicates:", options: ["Random error", "Systematic bias", "Surface roughness", "Tool wear"], ans: 1, exp: "Systematic errors (bias) are predictable and consistently skew measurements in one direction (always high or always low)." }
+    ]
+  },
+  {
+    course: "Design of Machine Elements",
+    questions: [
+      { q: "Engineering materials selection in design primarily depends on:", options: ["Color appearance", "Suitability for loading conditions and functional requirements", "Packaging convenience", "Local market availability"], ans: 1, exp: "Mechanical components must safely withstand operational loads. Functional suitability is the absolute primary constraint." },
+      { q: "Dynamic loading in machine elements is characterized by:", options: ["Constant force", "Time-varying forces acting repeatedly during operation", "Absence of external forces", "Static equilibrium"], ans: 1, exp: "Dynamic (or fatigue) loading involves forces that fluctuate, reverse, or apply impact repeatedly over time, leading to fatigue wear." },
+      { q: "A thin pressure vessel is defined as one in which:", options: ["Wall thickness is small compared with vessel diameter", "Wall thickness is greater than the vessel radius", "External pressure exceeds internal", "Stress development is absent"], ans: 0, exp: "A vessel is considered 'thin' if the inner diameter to wall thickness ratio is greater than 20 (d/t > 20)." },
+      { q: "Why is toughness preferred over hardness in impact-loaded machine parts?", options: ["It reduces cost", "It absorbs energy before fracture", "It increases stiffness", "It improves machinability"], ans: 1, exp: "Toughness is the area under the stress-strain curve. It dictates the material's ability to absorb shock and impact kinetic energy without fracturing." },
+      { q: "Two shafts transmit the same torque. One is solid, the other is hollow with the same outer diameter. Which is the better design choice?", options: ["Solid shaft, because it is stronger", "Hollow shaft, because it has better strength-to-weight ratio", "Both are identical", "Solid shaft, because it is lighter"], ans: 1, exp: "The material at the center of a solid shaft experiences zero shear stress. Removing it (hollow shaft) saves massive weight while sacrificing very little torque capacity." },
+      { q: "When a riveted joint fails specifically due to the tearing of the plate, which type of failure does this represent?", options: ["Shear failure of rivet", "Tensile failure of plate", "Compression failure", "Bending failure"], ans: 1, exp: "Tearing of the plate across the row of rivets is a tensile failure of the plate material itself, not the rivet." },
+      { q: "Why should designers avoid over-stressing springs?", options: ["Increase cost", "Prevent failure and ensure safety", "Improve appearance", "Reduce size"], ans: 1, exp: "Over-stressing causes permanent plastic deformation (set) or fatigue fracture, destroying the spring's functional ability to store energy." },
+      { q: "Which of the following best explains why cast iron is commonly used for machine beds?", options: ["High ductility", "Low melting point", "Good vibration damping capacity", "Excellent elasticity"], ans: 2, exp: "Gray cast iron contains graphite flakes that absorb and dissipate operational mechanical vibrations, preventing resonance in the machine tool." },
+      { q: "Why are flexible couplings commonly used in power transmission systems?", options: ["To eliminate torque transmission", "To increase shaft rigidity", "To accommodate slight shaft misalignment and absorb shock loads", "To reduce shaft diameter"], ans: 2, exp: "Flexible couplings contain elastomeric elements to account for unavoidable angular, parallel, and axial misalignments between shafts." },
+      { q: "Why are chain drives preferred over belt drives in timing mechanisms?", options: ["They are lighter", "They require no lubrication", "They provide a positive drive without slip", "They are always cheaper"], ans: 2, exp: "Chains engage with sprocket teeth, meaning zero slippage occurs. This guarantees exact timing synchronization (e.g., camshafts)." }
+    ]
+  }
+];
+
+function initChips() {
+  const cDiv = document.getElementById('filter-chips');
+  COURSES.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.dataset.f = c.course;
+    btn.textContent = c.course;
+    btn.onclick = () => applyFilter(c.course);
+    cDiv.appendChild(btn);
+  });
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'chip';
+  resetBtn.textContent = 'Reset Quiz';
+  resetBtn.onclick = resetQuiz;
+  cDiv.appendChild(resetBtn);
+}
+
+function buildQuiz() {
+  const list = document.getElementById('quiz');
+  list.innerHTML = '';
+  const frag = document.createDocumentFragment();
+
+  COURSES.forEach((c) => {
+    c.questions.forEach((q, index) => {
+      const card = document.createElement('div');
+      card.className = 'q';
+      card.dataset.d = c.course;
+
+      const title = document.createElement('h3');
+      title.textContent = `[${c.course}] Q${index + 1}: ${q.q}`;
+      card.appendChild(title);
+
+      q.options.forEach((optText, j) => {
+        const btn = document.createElement('div');
+        btn.className = 'opt';
+        btn.dataset.j = j;
+        btn.innerHTML = `<span class="mk"></span> ${String.fromCharCode(65 + j)}. ${optText}`;
+        btn.onclick = () => answer(card, btn, q.ans, q.exp);
+        card.appendChild(btn);
+      });
+
+      const verdict = document.createElement('div');
+      verdict.className = 'verdict';
+      card.appendChild(verdict);
+      
+      const expDiv = document.createElement('div');
+      expDiv.className = 'exp';
+      expDiv.innerHTML = `<strong>Explanation:</strong> ${q.exp}`;
+      card.appendChild(expDiv);
+
+      frag.appendChild(card);
+    });
+  });
+
+  list.appendChild(frag);
+  applyFilter('A');
+}
+
+function answer(card, btn, ans, exp) {
+  if (card.classList.contains('done')) return;
+  card.classList.add('done');
+
+  const picked = +btn.dataset.j;
+  let isCorrect = (picked === ans);
+  
+  card.querySelectorAll('.opt').forEach((o, j) => {
+    const mk = o.querySelector('.mk');
+    if (j === ans) {
+      o.classList.add('correct');
+      if (mk) mk.textContent = '✓ Correct —';
+    } else if (j === picked) {
+      o.classList.add('wrong');
+      if (mk) mk.textContent = '✗ Incorrect —';
+    }
+  });
+
+  attempted++;
+  if (isCorrect) score++;
+
+  const v = card.querySelector('.verdict');
+  if (isCorrect) {
+    v.textContent = '✓ Correct';
+    v.classList.add('ok');
+  } else {
+    v.textContent = `✗ Incorrect — you chose ${String.fromCharCode(65 + picked)}`;
+    v.classList.add('bad');
+  }
+
+  // Show explanation
+  card.querySelector('.exp').style.display = 'block';
+
+  document.getElementById('sc').textContent = score;
+  document.getElementById('at').textContent = attempted;
+}
+
+function applyFilter(f) {
+  document.querySelectorAll('.chip').forEach(c => {
+    if(c.dataset.f === f) c.classList.add('on');
+    else c.classList.remove('on');
+  });
+
+  document.querySelectorAll('.q').forEach(q => {
+    q.style.display = (f === 'A' || q.dataset.d === f) ? 'block' : 'none';
+  });
+}
+
+function resetQuiz() {
+  score = 0;
+  attempted = 0;
+  document.getElementById('sc').textContent = score;
+  document.getElementById('at').textContent = attempted;
+  buildQuiz();
+}
+
+window.onload = () => {
+  initChips();
+  buildQuiz();
+};
+</script>
+
+</body>
+</html>

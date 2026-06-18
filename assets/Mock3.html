@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exit Exam 2026 — Comprehensive Mock Quiz</title>
+    <style>
+      :root {
+        --navy: #16304f;
+        --deep: #0e2138;
+        --paper: #f7f3ea;
+        --card: #fff;
+        --ink: #22272e;
+        --ok: #1e7d4e;
+        --bad: #b3261e;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: Georgia, serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      header {
+        background: linear-gradient(135deg, var(--deep), var(--navy));
+        color: #fff;
+        padding: 34px 20px 26px;
+        text-align: center;
+      }
+      .stats {
+        font-size: 1.2rem;
+        margin-top: 10px;
+      }
+      .chips {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin: 20px;
+        flex-wrap: wrap;
+        padding: 0 15px;
+      }
+      .chip {
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: #e5e7eb;
+        cursor: pointer;
+        border: none;
+        font-weight: bold;
+      }
+      .chip:hover {
+        background: #d1d5db;
+      }
+      .chip.on {
+        background: var(--navy);
+        color: #fff;
+      }
+      #quiz {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .q {
+        background: var(--card);
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      .q h3 {
+        margin-bottom: 15px;
+        color: var(--deep);
+        font-size: 1.1rem;
+      }
+      .opt {
+        display: block;
+        padding: 12px;
+        margin: 8px 0;
+        background: #f3f4f6;
+        border-radius: 4px;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .opt:hover {
+        background: #e5e7eb;
+      }
+      .opt.correct {
+        background: #d1fae5;
+        border-color: #10b981;
+      }
+      .opt.wrong {
+        background: #fee2e2;
+        border-color: #ef4444;
+      }
+      .mk {
+        font-weight: bold;
+        margin-right: 5px;
+      }
+      .verdict {
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      .verdict.ok {
+        color: var(--ok);
+      }
+      .verdict.bad {
+        color: var(--bad);
+      }
+      .exp {
+        margin-top: 15px;
+        padding: 15px;
+        background: #e0f2fe;
+        border-left: 4px solid #0284c7;
+        display: none;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Exit Exam 2026 — Comprehensive Mock Quiz</h1>
+      <div class="stats">Score: <span id="sc">0</span> / <span id="at">0</span></div>
+    </header>
+
+    <div class="chips" id="filter-chips">
+      <button class="chip on" data-f="A" onclick="applyFilter('A')">All Courses</button>
+    </div>
+
+    <div id="quiz"></div>
+
+    <script>
+      const COURSES = [
+        {
+          course: "Corrosion and Degradation",
+          questions: [
+            {
+              q: "What is corrosion?",
+              o: [
+                "The process of metal gaining strength over time",
+                "The deterioration of a material due to chemical reactions with the environment",
+                "The enhancement of a material's properties through exposure to moisture",
+                "The process of metal becoming more resistant to external factors",
+              ],
+              a: 1,
+              e: "Corrosion is defined as the chemical or electrochemical deterioration of a material. It inherently weakens materials (making A wrong), degrades their properties rather than enhancing them (making C wrong), and reduces resistance (making D wrong)[cite: 10].",
+            },
+            {
+              q: "Which of the following is NOT a common form of corrosion?",
+              o: ["Pitting corrosion", "Galvanization", "Crevice corrosion", "Intergranular corrosion"],
+              a: 1,
+              e: "Galvanization is a protective manufacturing process that applies a zinc coating to steel or iron to prevent rusting, not a form of corrosion. Pitting, crevice, and intergranular are all established destructive corrosion mechanisms[cite: 10].",
+            },
+            {
+              q: "What is the primary cause of galvanic corrosion?",
+              o: ["Exposure to high temperatures", "Contact between two different metals in an electrolyte solution", "Lack of oxygen in the environment", "Presence of UV radiation"],
+              a: 1,
+              e: "Galvanic corrosion explicitly requires three things: two dissimilar metals (which act as an anode and a cathode) and a common electrolyte connecting them. High temperatures, lack of oxygen, and UV radiation do not cause the galvanic effect[cite: 10].",
+            },
+            {
+              q: "Which type of corrosion occurs at welds, gaskets, and joints where crevices are formed?",
+              o: ["Pitting corrosion", "Crevice corrosion", "Uniform corrosion", "Stress corrosion cracking"],
+              a: 1,
+              e: "Crevice corrosion occurs in stagnant micro-environments (like under gaskets or inside joints) where a corrosive solution can accumulate. Pitting occurs on open surfaces, uniform covers the whole surface evenly, and stress corrosion requires tensile stress[cite: 10].",
+            },
+            {
+              q: "What is the purpose of using sacrificial anodes in cathodic protection against corrosion?",
+              o: [
+                "To attract all the corrosive elements towards them",
+                "To act as a barrier against environmental factors",
+                "To corrode instead of the protected metal",
+                "To increase the electrical conductivity",
+              ],
+              a: 2,
+              e: "A sacrificial anode is made of a more electrochemically active metal (like zinc or magnesium) than the base metal. It oxidizes (corrodes) preferentially, thereby saving the protected structure. It does not simply act as a physical barrier or neutralize acids[cite: 10].",
+            },
+          ],
+        },
+        {
+          course: "Phase Diagrams & Transformations",
+          questions: [
+            {
+              q: "What is a phase diagram?",
+              o: [
+                "A diagram representing the phases of matter at different temperatures and pressures",
+                "A diagram showing the atomic structure of a material",
+                "A diagram illustrating the bonding types in a material",
+                "A diagram depicting the mechanical properties of a material",
+              ],
+              a: 0,
+              e: "A phase diagram is a graphical map showing which equilibrium phases are thermodynamically stable under different conditions of temperature, pressure, and composition. It does not illustrate atomic bonds or mechanical properties like tensile strength[cite: 11].",
+            },
+            {
+              q: "Which phase transformation involves the direct change from a solid to a gas without passing through the liquid phase?",
+              o: ["Sublimation", "Fusion", "Vaporization", "Condensation"],
+              a: 0,
+              e: "Sublimation bypasses the liquid phase entirely (solid directly to gas). Fusion is melting (solid to liquid), vaporization is boiling (liquid to gas), and condensation is gas turning into liquid[cite: 11].",
+            },
+            {
+              q: "What is the driving force behind phase transformations in alloys?",
+              o: ["Temperature change", "Pressure change", "Free energy change", "Volume change"],
+              a: 2,
+              e: "While changes in temperature and pressure can trigger a transformation, the fundamental thermodynamic driving force that dictates whether a transformation will occur is the reduction in Gibbs Free Energy[cite: 11].",
+            },
+            {
+              q: "What is the name for the phenomenon where a material is cooled below its freezing point but does not solidify immediately?",
+              o: ["Supercoiling", "Superheating", "Superconductivity", "Super saturation"],
+              a: 0,
+              e: "Supercooling (often written as supercoiling in some typos) occurs when a liquid lowers past its freezing point without transitioning to a solid, usually due to a lack of nucleation sites. Superheating is raising a liquid above its boiling point[cite: 11].",
+            },
+            {
+              q: "Which phase transformation involves the rapid cooling of a material to form a metastable phase with increased hardness?",
+              o: ["Annealing", "Quenching", "Tempering", "Aging"],
+              a: 1,
+              e: "Quenching involves extremely rapid cooling, which prevents equilibrium diffusion. This traps the atomic structure in a distorted, highly stressed, and hard metastable state (like martensite in steel). Annealing and tempering involve slower cooling or reheating[cite: 11].",
+            },
+          ],
+        },
+        {
+          course: "Ceramics, Polymers and Composites",
+          questions: [
+            {
+              q: "Which of the following materials is known for its high resistance to corrosion?",
+              o: ["Ceramics", "Polymers", "Metals", "Composites"],
+              a: 0,
+              e: "Ceramics are typically inorganic, non-metallic materials (often already fully oxidized) that are highly chemically inert, granting them superior resistance to oxidation and corrosion compared to metals and most polymers[cite: 12].",
+            },
+            {
+              q: "Which processing method is commonly used for shaping polymers into complex shapes?",
+              o: ["Casting", "Injection molding", "Extrusion", "Forging"],
+              a: 1,
+              e: "Injection molding forces molten polymer into a highly detailed mold cavity under pressure, making it ideal for complex shapes. Extrusion is for continuous profiles (like pipes), and forging is primarily for metals[cite: 12].",
+            },
+            {
+              q: "How are ceramics typically processed to achieve their final shape?",
+              o: ["Casting", "Machining", "Sintering", "Welding"],
+              a: 2,
+              e: "Because ceramics are extremely hard and have very high melting points, they are usually formed as powders and then fired (sintered) below their absolute melting point to fuse the particles. Machining or welding them is generally impractical[cite: 12].",
+            },
+            {
+              q: "What property of polymers makes them good insulators?",
+              o: ["High thermal conductivity", "Low density", "Flexibility", "High electrical resistance"],
+              a: 3,
+              e: "Polymers rely on covalent bonding, meaning they lack the free, delocalized electrons that metals possess. This lack of charge carriers gives them extremely high electrical resistance, making them excellent insulators[cite: 12].",
+            },
+            {
+              q: "What property of ceramics makes them brittle compared to metals?",
+              o: ["High thermal conductivity", "Low density", "High hardness", "Low ductility"],
+              a: 3,
+              e: "Brittleness is synonymous with a lack of ductility. Ceramics cannot undergo significant plastic deformation before fracturing because their ionic/covalent bonds prevent planes of atoms from sliding past one another[cite: 12].",
+            },
+          ],
+        },
+        {
+          course: "Extraction and Alloying",
+          questions: [
+            {
+              q: "What is the primary purpose of alloying elements in metals?",
+              o: ["To increase the melting point", "To improve mechanical properties", "To reduce corrosion", "To decrease ductility"],
+              a: 1,
+              e: "While alloying can sometimes improve corrosion resistance or alter melting points, the primary engineering purpose is to optimize mechanical properties such as strength, hardness, and toughness for specific applications. They are definitely not added to intentionally ruin ductility[cite: 13].",
+            },
+            {
+              q: "Which of the following is an example of a non-ferrous metal?",
+              o: ["Iron", "Copper", "Steel", "Cast iron"],
+              a: 1,
+              e: "Ferrous metals contain iron as their primary constituent. Steel and cast iron are iron-based. Copper is an entirely separate element containing no iron, thus it is non-ferrous[cite: 13].",
+            },
+            {
+              q: "Which alloying element is commonly added to copper to create brass?",
+              o: ["Zinc", "Nickel", "Aluminum", "Tin"],
+              a: 0,
+              e: "Brass is specifically an alloy of copper and zinc. If you mix copper and tin, you create bronze. Copper and nickel create cupronickel[cite: 13].",
+            },
+            {
+              q: "Which of the following is an example of a ferrous metal?",
+              o: ["Aluminum", "Copper", "Stainless steel", "Brass"],
+              a: 2,
+              e: "Stainless steel is an alloy composed mostly of iron (with added carbon and chromium), making it a ferrous material. Aluminum, copper, and brass contain virtually zero iron[cite: 13].",
+            },
+            {
+              q: "Which processing method involves using electric current to deposit a metal coating onto a substrate?",
+              o: ["Pyrometallurgy", "Electrometallurgy", "Electroplating", "Electrowinning"],
+              a: 2,
+              e: "Electroplating involves passing an electric current through a conductive solution (electrolyte) to deposit a thin layer of metal onto a conductive substrate. Pyrometallurgy uses heat (smelting)[cite: 13].",
+            },
+          ],
+        },
+      ];
+
+      function initChips() {
+        const cDiv = document.getElementById("filter-chips");
+        COURSES.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.className = "chip";
+          btn.dataset.f = c.course;
+          btn.textContent = c.course;
+          btn.onclick = () => applyFilter(c.course);
+          cDiv.appendChild(btn);
+        });
+        const resetBtn = document.createElement("button");
+        resetBtn.className = "chip";
+        resetBtn.textContent = "Reset Quiz";
+        resetBtn.onclick = resetQuiz;
+        cDiv.appendChild(resetBtn);
+      }
+
+      function buildQuiz() {
+        const list = document.getElementById("quiz");
+        list.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        let qCount = 1;
+
+        COURSES.forEach((c) => {
+          c.questions.forEach((q) => {
+            const card = document.createElement("div");
+            card.className = "q";
+            card.dataset.d = c.course;
+
+            const title = document.createElement("h3");
+            title.textContent = `[${c.course}] Q${qCount++}: ${q.q}`;
+            card.appendChild(title);
+
+            q.o.forEach((optText, j) => {
+              const btn = document.createElement("div");
+              btn.className = "opt";
+              btn.dataset.j = j;
+              btn.innerHTML = `<span class="mk"></span> ${String.fromCharCode(65 + j)}. ${optText}`;
+              btn.onclick = () => answer(card, btn, q.a, q.e);
+              card.appendChild(btn);
+            });
+
+            const verdict = document.createElement("div");
+            verdict.className = "verdict";
+            card.appendChild(verdict);
+
+            const expDiv = document.createElement("div");
+            expDiv.className = "exp";
+            expDiv.innerHTML = `<strong>Explanation:</strong> ${q.e}`;
+            card.appendChild(expDiv);
+
+            frag.appendChild(card);
+          });
+        });
+
+        list.appendChild(frag);
+        applyFilter("A");
+      }
+
+      function answer(card, btn, ans, exp) {
+        if (card.classList.contains("done")) return;
+        card.classList.add("done");
+
+        const picked = +btn.dataset.j;
+        let isCorrect = picked === ans;
+
+        card.querySelectorAll(".opt").forEach((o, j) => {
+          const mk = o.querySelector(".mk");
+          if (j === ans) {
+            o.classList.add("correct");
+            if (mk) mk.textContent = "✓ Correct —";
+          } else if (j === picked) {
+            o.classList.add("wrong");
+            if (mk) mk.textContent = "✗ Incorrect —";
+          }
+        });
+
+        let attempted = parseInt(document.getElementById("at").textContent) + 1;
+        let score = parseInt(document.getElementById("sc").textContent) + (isCorrect ? 1 : 0);
+
+        const v = card.querySelector(".verdict");
+        if (isCorrect) {
+          v.textContent = "✓ Correct";
+          v.classList.add("ok");
+        } else {
+          v.textContent = `✗ Incorrect — you chose ${String.fromCharCode(65 + picked)}`;
+          v.classList.add("bad");
+        }
+
+        card.querySelector(".exp").style.display = "block";
+        document.getElementById("sc").textContent = score;
+        document.getElementById("at").textContent = attempted;
+      }
+
+      function applyFilter(f) {
+        document.querySelectorAll(".chip").forEach((c) => {
+          if (c.dataset.f === f) c.classList.add("on");
+          else c.classList.remove("on");
+        });
+
+        document.querySelectorAll(".q").forEach((q) => {
+          q.style.display = f === "A" || q.dataset.d === f ? "block" : "none";
+        });
+      }
+
+      function resetQuiz() {
+        document.getElementById("sc").textContent = 0;
+        document.getElementById("at").textContent = 0;
+        buildQuiz();
+      }
+
+      window.onload = () => {
+        initChips();
+        buildQuiz();
+      };
+    </script>
+  </body>
+</html>

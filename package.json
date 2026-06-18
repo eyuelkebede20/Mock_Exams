@@ -1,0 +1,9 @@
+{
+  "name": "mock-exams",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static site listing Mock<N>.html exam quizzes, auto-discovered at build time.",
+  "scripts": {
+    "build": "node build.js"
+  }
+}

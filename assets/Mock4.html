@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exit Exam 2026 — Comprehensive Mock Quiz (Extended)</title>
+<style>
+:root{
+  --navy:#16304f;--deep:#0e2138;--paper:#f7f3ea;--card:#fff;--ink:#22272e;
+  --ok:#1e7d4e;--bad:#b3261e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:var(--paper);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(135deg,var(--deep),var(--navy));color:#fff;padding:34px 20px 26px;text-align:center;}
+.stats{font-size:1.2rem;margin-top:10px;}
+.chips{display:flex;gap:10px;justify-content:center;margin:20px;flex-wrap:wrap;padding:0 15px;}
+.chip{padding:8px 16px;border-radius:20px;background:#e5e7eb;cursor:pointer;border:none;font-weight:bold;}
+.chip:hover{background:#d1d5db;}
+.chip.on{background:var(--navy);color:#fff;}
+#quiz{max-width:800px;margin:0 auto;padding:20px;}
+.q{background:var(--card);padding:20px;margin-bottom:20px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.q h3{margin-bottom:15px;color:var(--deep); font-size: 1.1rem;}
+.opt{display:block;padding:12px;margin:8px 0;background:#f3f4f6;border-radius:4px;cursor:pointer;border:1px solid transparent;}
+.opt:hover{background:#e5e7eb;}
+.opt.correct{background:#d1fae5;border-color:#10b981;}
+.opt.wrong{background:#fee2e2;border-color:#ef4444;}
+.mk{font-weight:bold;margin-right:5px;}
+.verdict{margin-top:10px;font-weight:bold;}
+.verdict.ok{color:var(--ok);}
+.verdict.bad{color:var(--bad);}
+.exp{margin-top:15px;padding:15px;background:#e0f2fe;border-left:4px solid #0284c7;display:none;font-size:0.95rem;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exit Exam 2026 — Comprehensive Mock Quiz</h1>
+  <div class="stats">Score: <span id="sc">0</span> / <span id="at">0</span></div>
+</header>
+
+<div class="chips" id="filter-chips">
+  <button class="chip on" data-f="A" onclick="applyFilter('A')">All Courses</button>
+</div>
+
+<div id="quiz"></div>
+
+<script>
+const COURSES = [
+  {
+    course: "Thermodynamics",
+    questions: [
+      { q: "In the equation Q-W=ΔU; what does W represent?", o: ["Network done by the system", "Network done on the system", "Power output", "Power input"], a: 0, e: "W is the net work done BY the system on its surroundings." },
+      { q: "In a closed system analysis, the boundary work during a constant volume (isochoric) process is:", o: ["Maximum", "Minimum", "Zero", "Negative"], a: 2, e: "Boundary work is ∫ P dV. If volume is constant, dV is zero, so boundary work is zero." },
+      { q: "Which one violates the Kelvin-Plank statement?", o: ["A totally reversible heat engine", "A heat engine with 100% thermal efficiency", "A device which generates power without any source", "A device which transfers heat from low to high temperature without work"], a: 1, e: "Kelvin-Planck states it is impossible for a heat engine to produce net work in a complete cycle if it exchanges heat only with bodies at a single temperature (100% efficiency is impossible)." },
+      { q: "An ideal Carnot heat engine operates between reservoirs at temperature of 20°C and 200°C. If 10kW of power is produced, the rate heat addition is approximately:", o: ["40kW", "26kW", "30kW", "11kW"], a: 1, e: "Efficiency = 1 - (Tc/Th) = 1 - (293/473) = 0.3805. Heat Addition = Power / Efficiency = 10 / 0.3805 = 26.28 kW." },
+      { q: "Any process proceeds in the direction of:", o: ["Increasing entropy", "Decreasing entropy", "Constant entropy", "Entropy distraction"], a: 0, e: "According to the Second Law of Thermodynamics, isolated systems naturally evolve toward states of increasing entropy." },
+      { q: "Exergy is a measure of:", o: ["The irreversibility of a process", "The amount of energy that is lost as heat", "The maximum useful work obtainable from a system", "The total internal energy of a system"], a: 2, e: "Exergy (or availability) is the theoretical maximum useful work that can be obtained as the system reaches equilibrium with its environment." }
+    ]
+  },
+  {
+    course: "Fluid Mechanics",
+    questions: [
+      { q: "Which of the following correctly distinguishes fluid statics from fluid dynamics?", o: ["Fluid statics deal with fluids in motion, while fluid dynamics deal with fluids at rest.", "Fluid statics deal with fluids at rest, while fluid dynamics deal with fluids in motion.", "Fluid statics deal only with gases, while fluid dynamics deal only with liquids.", "Fluid statics ignores pressure, while fluid dynamics consider pressure."], a: 1, e: "Statics studies fluids at rest; dynamics studies fluids in motion." },
+      { q: "A floating body will be stable when its:", o: ["Center of gravity is above its metacenter", "Center of buoyancy is above its metacenter", "Metacenter is above its center of buoyancy", "Metacenter is above its center of gravity"], a: 3, e: "Stability of a floating body requires the metacenter to be physically higher than the center of gravity to provide a restoring moment." },
+      { q: "Minor losses through valves, fittings, bends, and contractions are commonly modeled as proportional to:", o: ["Total head", "Static head", "Velocity head", "Pressure drop"], a: 2, e: "Minor losses are calculated as K * (V²/2g), where (V²/2g) is the velocity head and K is the loss coefficient." },
+      { q: "What is the hydraulic diameter of a rectangular duct whose cross section is 1 m by 25 cm?", o: ["25 cm", "40 cm", "50 cm", "75 cm"], a: 1, e: "Dh = 4 * Area / Perimeter = 4 * (1 * 0.25) / (2 * (1 + 0.25)) = 1 / 2.5 = 0.4 m = 40 cm." },
+      { q: "Fluid flow separation occurs in region of:", o: ["Favorable pressure gradient", "Adverse pressure gradient", "Pressure gradient is less than Zero", "Pressure gradient is Zero"], a: 1, e: "Separation happens when the boundary layer loses momentum while traveling against an adverse (increasing) pressure gradient." },
+      { q: "According to Bernoulli's Equation, energy in flow is conserved in:", o: ["Viscous flow", "Compressible flow", "Ideal flow", "Turbulent flow"], a: 2, e: "Bernoulli's equation assumes an ideal, inviscid (frictionless), and incompressible fluid flow." }
+    ]
+  },
+  {
+    course: "Strength of Materials",
+    questions: [
+      { q: "What is the angle of twist?", o: ["The angle formed between two intersecting beams", "The angle of rotation experienced by a shaft under torsional loading", "The angle formed by the cross-section of a beam", "The angle formed by the intersection of two planes"], a: 1, e: "Angle of twist measures the torsional deformation of a shaft over its length when subjected to a torque." },
+      { q: "What does the term 'yield point' represent in stress-strain curve?", o: ["The point at which material breaks", "The point at which plastic deformation begins", "The point at which elastic deformation begins", "The point at which the stress is maximum"], a: 1, e: "The yield point marks the end of elastic behavior; beyond this, the material undergoes permanent (plastic) deformation." },
+      { q: "Which law states that within the elastic limit, the stress is directly proportional to the strain?", o: ["Pascal's Law", "Hooke's Law", "Newton's Law", "Archimedes' Law"], a: 1, e: "Hooke's Law states that σ = E * ε within the linear elastic region of a material." },
+      { q: "What type of loading produces combined bending and axial stress in a material?", o: ["Axial", "Torsional", "Bending", "Eccentric Axial Loading"], a: 3, e: "An eccentric axial load induces both a direct axial stress (P/A) and a bending moment (P*e) creating bending stress." },
+      { q: "The ratio of the ultimate tensile strength to the yield strength is called:", o: ["Resilience", "Toughness", "Ductility ratio", "Margin of safety / Strain hardening capacity"], a: 3, e: "This ratio indicates the material's strain hardening capacity and provides a margin of safety against sudden fracture after yielding." }
+    ]
+  },
+  {
+    course: "Heat Transfer",
+    questions: [
+      { q: "Heat transfer takes place according to which of the following law?", o: ["Newton’s second law of motion", "First law of thermodynamics", "Newton’s law of cooling", "Second law of thermodynamics"], a: 3, e: "The Second Law of Thermodynamics dictates that heat only flows spontaneously from a region of higher temperature to lower temperature." },
+      { q: "Identify the wrong statement:", o: ["The process of heat transfer is an irreversible process", "For heat exchange, a temperature gradient must exist", "A material medium is not necessary for heat transmission", "Heat flow doesn’t depend on temperature"], a: 3, e: "Heat flow strictly depends on temperature differences (gradients). No temperature difference means no heat transfer." },
+      { q: "Fins are made as thin as possible to:", o: ["reduce the total weight", "accommodate more number of fins", "increase the width for the same profile area", "improve the flow of coolant around the fin"], a: 1, e: "Making fins thin allows for packing a greater number of fins into a given base area, maximizing total heat transfer surface area." },
+      { q: "A plane wall of thickness 0.2 m and thermal conductivity 15 W/m·K is subjected to steady one-dimensional heat conduction. The temperatures at the two surfaces are 150°C and 50°C. Determine the heat flux through the wall.", o: ["3,750 W/m²", "5,000 W/m²", "7,500 W/m²", "15,000 W/m²"], a: 2, e: "Heat flux q'' = k * (T1 - T2) / L = 15 * (150 - 50) / 0.2 = 15 * 100 / 0.2 = 7500 W/m²." },
+      { q: "Which dimensionless number is primarily used to determine whether fluid flow is laminar or turbulent in convection heat transfer?", o: ["Prandtl number", "Reynolds number", "Biot number", "Fourier number"], a: 1, e: "Reynolds number (ratio of inertial to viscous forces) characterizes the flow regime (laminar, transitional, or turbulent)." },
+      { q: "Which type of heat exchanger arrangement generally provides the highest heat transfer effectiveness?", o: ["Parallel flow heat exchanger", "Counterflow heat exchanger", "Crossflow heat exchanger", "Shell and tube heat exchanger"], a: 1, e: "Counterflow maintains a larger, more uniform temperature difference along the entire length of the exchanger, resulting in higher effectiveness." }
+    ]
+  },
+  {
+    course: "Design of Machine Elements",
+    questions: [
+      { q: "Which of the following best describes the toughness of a material?", o: ["Ability to resist fracture under high impact loads", "Ability to resist deformation under stress", "Ability to be rolled or hammered into thin sheets", "Ability to absorb energy and withstand shock and impact loads"], a: 3, e: "Toughness represents the total energy a material can absorb (area under the stress-strain curve) before fracturing." },
+      { q: "Which of the following best describes creep in materials?", o: ["Sudden failure under impact loading", "Gradual deformation under constant stress over time", "Ability to return to original shape after unloading", "Resistance to surface wear"], a: 1, e: "Creep is the slow, progressive plastic deformation of a material subjected to a constant load, especially at elevated temperatures." },
+      { q: "For same outer diameter, a hollow shaft compared to a solid shaft has:", o: ["Less strength and more weight", "More strength and same weight", "Less weight and nearly equal strength", "More weight and less strength"], a: 2, e: "The material at the core of a solid shaft experiences little shear stress. A hollow shaft removes this material, vastly reducing weight with minimal strength loss." },
+      { q: "The main advantage of splines over keys/keyed shafts is:", o: ["Lower manufacturing cost", "Better load distribution and higher torque transmission", "Reduced shaft strength", "Increased vibration"], a: 1, e: "Splines provide multiple contact points symmetrically distributed around the shaft, reducing stress concentrations and allowing much higher torque." },
+      { q: "The ratio of longitudinal stress to hoop stress in a thin cylinder is:", o: ["1: 1", "1: 2", "2: 1", "4: 1"], a: 1, e: "Hoop stress is PD/2t. Longitudinal stress is PD/4t. Therefore, longitudinal is exactly half of hoop stress (1:2 ratio)." },
+      { q: "Increasing the mean coil diameter of a spring will:", o: ["Decrease deflection", "Increase deflection", "Keep deflection constant", "Eliminate stress"], a: 1, e: "Spring deflection is proportional to D³. Increasing the mean coil diameter dramatically increases flexibility (deflection)." }
+    ]
+  },
+  {
+    course: "Measurement & Quality Control",
+    questions: [
+      { q: "Quality Control is mainly concerned with:", o: ["Increasing production speed", "Maintaining product quality", "Reducing workers", "Increasing advertisements"], a: 1, e: "Quality control focuses on fulfilling quality requirements and ensuring products meet consistent specifications." },
+      { q: "Which chart is used for monitoring averages?", o: ["R-chart", "X-chart", "p-chart", "c-chart"], a: 1, e: "The X-bar chart (X-chart) plots sample means to monitor the central tendency (average) of a process over time." },
+      { q: "What is defective Percentage of Out of 200 items, 10 are defective.", o: ["2%", "5%", "10%", "20%"], a: 1, e: "Percentage = (10 / 200) * 100 = 5%." },
+      { q: "Process Capability (Cp) given USL=60, LSL=40, σ=5:", o: ["0.67", "1.00", "1.33", "2.00"], a: 0, e: "Cp = (USL - LSL) / (6 * σ) = (60 - 40) / (6 * 5) = 20 / 30 = 0.67." },
+      { q: "The difference in between maximum and minimum size which can be measured by the instrument is known as:", o: ["Least count", "Range", "Calibration", "Limit"], a: 1, e: "The range of an instrument is the span between the lowest and highest values it is capable of measuring." },
+      { q: "How is the final correct reading calculated when there is a positive zero error?", o: ["Final reading = observed reading + zero error", "Final reading = observed reading - zero error", "Final reading = observed reading x zero error", "Final reading = zero error - observed reading"], a: 1, e: "A positive zero error means the instrument reads higher than true zero. This extra amount must be subtracted from the final observation." }
+    ]
+  },
+  {
+    course: "Material Engineering (All LOs)",
+    questions: [
+      { q: "What is corrosion?", o: ["The process of metal gaining strength over time", "The deterioration of a material due to chemical reactions with the environment", "The enhancement of a material's properties through exposure to moisture", "The process of metal becoming more resistant to external factors"], a: 1, e: "Corrosion is the destructive chemical or electrochemical reaction of a material with its environment." },
+      { q: "Which processing method is commonly used for shaping polymers into complex shapes?", o: ["Casting", "Injection molding", "Extrusion", "Forging"], a: 1, e: "Injection molding involves forcing molten polymer into a mold cavity, making it ideal for mass-producing complex plastic geometries." },
+      { q: "At the eutectoid point in a phase diagram, what type of transformation occurs?", o: ["Solidification", "Melting", "Diffusion", "Simultaneous formation of two new solid phases from one solid phase"], a: 3, e: "A eutectoid reaction occurs when a single solid phase transforms directly into two different solid phases upon cooling (e.g., Austenite to Pearlite)." },
+      { q: "Which alloying element is commonly added to copper to create brass?", o: ["Zinc", "Nickel", "Aluminum", "Tin"], a: 0, e: "Brass is an alloy composed primarily of copper and zinc. (Copper and tin make bronze)." },
+      { q: "What is the primary purpose of adding niobium to steel?", o: ["Improving heat resistance", "Increasing electrical conductivity", "Enhancing machinability", "Reducing density"], a: 0, e: "Niobium acts as a micro-alloying element, forming extremely stable carbides/nitrides that prevent grain growth and improve high-temperature strength/resistance." },
+      { q: "What property of ceramics makes them brittle compared to metals?", o: ["High thermal conductivity", "Low density", "High hardness", "Low ductility"], a: 3, e: "Brittleness is defined by a lack of ductility. Ceramic bonds prevent atomic slip, causing them to fracture without plastic deformation." }
+    ]
+  }
+];
+
+function initChips() {
+  const cDiv = document.getElementById('filter-chips');
+  COURSES.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.dataset.f = c.course;
+    btn.textContent = c.course;
+    btn.onclick = () => applyFilter(c.course);
+    cDiv.appendChild(btn);
+  });
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'chip';
+  resetBtn.textContent = 'Reset Quiz';
+  resetBtn.onclick = resetQuiz;
+  cDiv.appendChild(resetBtn);
+}
+
+function buildQuiz() {
+  const list = document.getElementById('quiz');
+  list.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  let qCount = 1;
+
+  COURSES.forEach((c) => {
+    c.questions.forEach((q) => {
+      const card = document.createElement('div');
+      card.className = 'q';
+      card.dataset.d = c.course;
+
+      const title = document.createElement('h3');
+      title.textContent = `[${c.course}] Q${qCount++}: ${q.q}`;
+      card.appendChild(title);
+
+      q.o.forEach((optText, j) => {
+        const btn = document.createElement('div');
+        btn.className = 'opt';
+        btn.dataset.j = j;
+        btn.innerHTML = `<span class="mk"></span> ${String.fromCharCode(65 + j)}. ${optText}`;
+        btn.onclick = () => answer(card, btn, q.a, q.e);
+        card.appendChild(btn);
+      });
+
+      const verdict = document.createElement('div');
+      verdict.className = 'verdict';
+      card.appendChild(verdict);
+      
+      const expDiv = document.createElement('div');
+      expDiv.className = 'exp';
+      expDiv.innerHTML = `<strong>Explanation:</strong> ${q.e}`;
+      card.appendChild(expDiv);
+
+      frag.appendChild(card);
+    });
+  });
+
+  list.appendChild(frag);
+  applyFilter('A');
+}
+
+function answer(card, btn, ans, exp) {
+  if (card.classList.contains('done')) return;
+  card.classList.add('done');
+
+  const picked = +btn.dataset.j;
+  let isCorrect = (picked === ans);
+  
+  card.querySelectorAll('.opt').forEach((o, j) => {
+    const mk = o.querySelector('.mk');
+    if (j === ans) {
+      o.classList.add('correct');
+      if (mk) mk.textContent = '✓ Correct —';
+    } else if (j === picked) {
+      o.classList.add('wrong');
+      if (mk) mk.textContent = '✗ Incorrect —';
+    }
+  });
+
+  let attempted = parseInt(document.getElementById('at').textContent) + 1;
+  let score = parseInt(document.getElementById('sc').textContent) + (isCorrect ? 1 : 0);
+
+  const v = card.querySelector('.verdict');
+  if (isCorrect) {
+    v.textContent = '✓ Correct';
+    v.classList.add('ok');
+  } else {
+    v.textContent = `✗ Incorrect — you chose ${String.fromCharCode(65 + picked)}`;
+    v.classList.add('bad');
+  }
+
+  card.querySelector('.exp').style.display = 'block';
+  document.getElementById('sc').textContent = score;
+  document.getElementById('at').textContent = attempted;
+}
+
+function applyFilter(f) {
+  document.querySelectorAll('.chip').forEach(c => {
+    if(c.dataset.f === f) c.classList.add('on');
+    else c.classList.remove('on');
+  });
+
+  document.querySelectorAll('.q').forEach(q => {
+    q.style.display = (f === 'A' || q.dataset.d === f) ? 'block' : 'none';
+  });
+}
+
+function resetQuiz() {
+  document.getElementById('sc').textContent = 0;
+  document.getElementById('at').textContent = 0;
+  buildQuiz();
+}
+
+window.onload = () => {
+  initChips();
+  buildQuiz();
+};
+</script>
+
+</body>
+</html>

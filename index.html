@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exit Exam 2026 — Mock Exams</title>
+<style>
+  :root{
+    --navy:#16304f;--deep:#0e2138;--paper:#f7f3ea;--card:#fff;--ink:#22272e;
+    --muted:#5b6573;--accent:#1e7d4e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Georgia,serif;background:var(--paper);color:var(--ink);line-height:1.55;min-height:100vh;}
+  header{background:linear-gradient(135deg,var(--deep),var(--navy));color:#fff;padding:48px 20px 40px;text-align:center;}
+  header h1{font-size:2rem;margin-bottom:8px;}
+  header p{opacity:.85;font-size:1.05rem;}
+  main{max-width:900px;margin:0 auto;padding:32px 20px 60px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;}
+  .card{
+    background:var(--card);border-radius:12px;padding:24px;text-decoration:none;color:inherit;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);border:1px solid #e7e2d6;
+    transition:transform .12s ease,box-shadow .12s ease;display:flex;flex-direction:column;gap:10px;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.14);}
+  .card .num{font-size:1.4rem;font-weight:bold;color:var(--navy);}
+  .card .sub{color:var(--muted);font-size:.95rem;flex:1;}
+  .card .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+  .pill{background:#eef1f4;color:var(--navy);font-size:.78rem;padding:4px 10px;border-radius:20px;}
+  .pill.q{background:#d1fae5;color:var(--accent);}
+  .go{margin-top:6px;font-weight:bold;color:var(--accent);font-size:.95rem;}
+  .empty,.error{text-align:center;color:var(--muted);padding:60px 20px;}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exit Exam 2026</h1>
+  <p>Mock Exams &amp; Practice Quizzes</p>
+</header>
+
+<main>
+  <div id="list" class="grid"></div>
+</main>
+
+<footer>Add a <code>Mock&lt;N&gt;.html</code> file to <code>assets/</code> and push — it appears here automatically.</footer>
+
+<script>
+  const list = document.getElementById("list");
+
+  fetch("mocks.json", { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((mocks) => {
+      if (!mocks.length) {
+        list.innerHTML = '<p class="empty">No mock exams found yet. Drop a <code>Mock1.html</code> into <code>assets/</code>.</p>';
+        return;
+      }
+      list.innerHTML = mocks.map((m) => `
+        <a class="card" href="${m.href}">
+          <span class="num">${m.title}</span>
+          <span class="sub">${m.subtitle || ""}</span>
+          <span class="meta">
+            ${m.questions ? `<span class="pill q">${m.questions} questions</span>` : ""}
+            ${(m.courses || []).slice(0, 3).map((c) => `<span class="pill">${c}</span>`).join("")}
+            ${(m.courses || []).length > 3 ? `<span class="pill">+${m.courses.length - 3} more</span>` : ""}
+          </span>
+          <span class="go">Start &rarr;</span>
+        </a>`).join("");
+    })
+    .catch((e) => {
+      list.innerHTML = '<p class="error">Could not load the mock list. Make sure the build step ran (<code>node build.js</code>).</p>';
+      console.error(e);
+    });
+</script>
+
+</body>
+</html>

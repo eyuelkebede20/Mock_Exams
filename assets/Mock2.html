@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exit Exam 2026 — Mock Quiz</title>
+    <style>
+      :root {
+        --navy: #16304f;
+        --deep: #0e2138;
+        --paper: #f7f3ea;
+        --card: #fff;
+        --ink: #22272e;
+        --ok: #1e7d4e;
+        --bad: #b3261e;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: Georgia, serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      header {
+        background: linear-gradient(135deg, var(--deep), var(--navy));
+        color: #fff;
+        padding: 34px 20px 26px;
+        text-align: center;
+      }
+      .stats {
+        font-size: 1.2rem;
+        margin-top: 10px;
+      }
+      .chips {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin: 20px;
+        flex-wrap: wrap;
+        padding: 0 15px;
+      }
+      .chip {
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: #e5e7eb;
+        cursor: pointer;
+        border: none;
+        font-weight: bold;
+      }
+      .chip:hover {
+        background: #d1d5db;
+      }
+      .chip.on {
+        background: var(--navy);
+        color: #fff;
+      }
+      #quiz {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .q {
+        background: var(--card);
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      .q h3 {
+        margin-bottom: 15px;
+        color: var(--deep);
+        font-size: 1.1rem;
+      }
+      .opt {
+        display: block;
+        padding: 12px;
+        margin: 8px 0;
+        background: #f3f4f6;
+        border-radius: 4px;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .opt:hover {
+        background: #e5e7eb;
+      }
+      .opt.correct {
+        background: #d1fae5;
+        border-color: #10b981;
+      }
+      .opt.wrong {
+        background: #fee2e2;
+        border-color: #ef4444;
+      }
+      .mk {
+        font-weight: bold;
+        margin-right: 5px;
+      }
+      .verdict {
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      .verdict.ok {
+        color: var(--ok);
+      }
+      .verdict.bad {
+        color: var(--bad);
+      }
+      .exp {
+        margin-top: 15px;
+        padding: 15px;
+        background: #e0f2fe;
+        border-left: 4px solid #0284c7;
+        display: none;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Exit Exam 2026 — Comprehensive Mock Quiz</h1>
+      <div class="stats">Score: <span id="sc">0</span> / <span id="at">0</span></div>
+    </header>
+
+    <div class="chips" id="filter-chips">
+      <button class="chip on" data-f="A" onclick="applyFilter('A')">All Courses</button>
+    </div>
+
+    <div id="quiz"></div>
+
+    <script>
+      const COURSES = [
+        {
+          course: "Heat Transfer",
+          questions: [
+            {
+              q: "In steady-state one-dimensional heat conduction, temperature distribution remains:",
+              o: ["Independent of time", "constant with time", "varying with position only", "dependent on heat generation"],
+              a: 1,
+              e: "Steady-state implies no change with respect to time. It is not independent of time, time is simply a constant in the derivative. It varies with position in 1D.",
+            },
+            {
+              q: "Finite difference method is used in heat transfer to:",
+              o: ["Solve analytical equations directly", "eliminate boundary conditions", "approximate differential equations numerically", "Reduce material properties"],
+              a: 2,
+              e: "FDM discretizes continuous differential equations into algebraic approximations. It does not solve analytically, eliminate boundaries, or change properties.",
+            },
+            {
+              q: "The primary purpose of using fins in heat transfer is to:",
+              o: ["Reduce surface area", "Increase heat transfer rate", "Decrease thermal conductivity", "Maintain constant temperature"],
+              a: 1,
+              e: "Fins increase the surface area exposed to convection, thereby increasing the total heat transfer rate.",
+            },
+            {
+              q: "Fin efficiency is defined as:",
+              o: [
+                "ratio of actual heat transfer to ideal heat transfer",
+                "Ratio of total heat transfer to fin volume",
+                "Ratio of conduction to convection heat transfer",
+                "Ratio of temperature to heat flux",
+              ],
+              a: 0,
+              e: "Efficiency is the actual heat transfer divided by the ideal heat transfer (if the entire fin were at the base temperature).",
+            },
+            {
+              q: "Nusselt number represents the ratio of:",
+              o: ["Inertial to viscous forces", "Convective to conductive heat transfer", "Buoyancy to viscous forces", "Pressure to thermal forces"],
+              a: 1,
+              e: "Nu = hL/k. It compares convection to conduction across a fluid layer.",
+            },
+            {
+              q: "Reynolds number represents the ratio of:",
+              o: ["Thermal to viscous forces", "Pressure to density forces", "Inertial to viscous forces", "Heat transfer to flow rate"],
+              a: 2,
+              e: "Re = (ρVD)/μ, which is inertial forces over viscous forces. It dictates flow regime.",
+            },
+            {
+              q: "Thermal boundary layer is defined as the region where:",
+              o: ["Velocity changes significantly", "Temperature gradient exists near surface", "Pressure remains constant", "Density becomes uniform"],
+              a: 1,
+              e: "The thermal boundary layer is the fluid region where temperature changes from the surface temperature to the free-stream temperature.",
+            },
+            {
+              q: "In turbulent boundary layer, heat transfer rate is generally:",
+              o: ["Higher than laminar flow", "Lower than laminar flow", "Equal to laminar flow", "Independent of flow regime"],
+              a: 0,
+              e: "Turbulent flow involves chaotic fluid mixing, which drastically increases the rate of convective heat transfer compared to smooth laminar layers.",
+            },
+            {
+              q: "Effectiveness of a heat exchanger is defined as:",
+              o: [
+                "Ratio of actual heat transfer to maximum possible heat transfer",
+                "Ratio of heat loss to heat gain",
+                "Ratio of temperature difference to flow rate",
+                "Ratio Of pressure drop to heat transfer",
+              ],
+              a: 0,
+              e: "Effectiveness (ε) measures performance against the theoretical maximum heat transfer constrained by thermodynamics.",
+            },
+            {
+              q: "Counter flow heat exchanger is more efficient than parallel flow because:",
+              o: ["Fluids flow in same direction", "Larger temperature difference is maintained", "Pressure drop is zero", "Flow becomes laminar"],
+              a: 1,
+              e: "Counter flow maintains a more uniform and larger average temperature difference (LMTD) along the entire length, maximizing heat transfer.",
+            },
+          ],
+        },
+        {
+          course: "Material Engineering",
+          questions: [
+            {
+              q: "Engineering materials are selected primarily based on:",
+              o: ["Availability of natural resources", "Suitability of material properties", "Convenience in transportation", "Cost involved in extraction"],
+              a: 1,
+              e: "Materials must first meet the mechanical and functional property requirements of the design before cost or logistics are considered.",
+            },
+            {
+              q: "Engineering materials are commonly classified into:",
+              o: ["Organic, inorganic, synthetic", "Solid, liquid, gaseous", "Metals, ceramics, polymers, and composite", "Elements, compounds, mixtures"],
+              a: 2,
+              e: "The standard engineering material classification relies on atomic bonding and structure, dividing them into metals, ceramics, polymers, and composites.",
+            },
+            {
+              q: "Metallic bonding is best described by:",
+              o: ["Localized electron pairs", "Delocalized electrons freely moving", "Electrostatic attraction between ions", "Weak intermolecular forces"],
+              a: 1,
+              e: "Metals consist of a lattice of positive ions surrounded by a 'sea' of delocalized, freely moving electrons.",
+            },
+            {
+              q: "A vacancy defect in a crystal structure refers to:",
+              o: ["Absence of an atom from its regular lattice position", "Presence of an extra atom", "Misalignment of crystal planes", "Formation of grain boundary"],
+              a: 0,
+              e: "A vacancy is a point defect where an atom is missing from its normal lattice site.",
+            },
+            {
+              q: "Ductile fracture is characterized by:",
+              o: ["Sudden failure without plastic deformation", "Crack propagation along grain boundaries", "Significant plastic deformation prior to failure", "Failure induced by cyclic loading"],
+              a: 2,
+              e: "Ductile materials undergo extensive plastic (permanent) deformation and necking before fracture.",
+            },
+            {
+              q: "Yield strength of a material is defined as the stress at which:",
+              o: ["Material fails suddenly", "Maximum elastic recovery is achieved", "Permanent plastic deformation begins", "Ultimate tensile strength is reached"],
+              a: 2,
+              e: "Yield strength marks the end of elastic behavior and the onset of plastic (permanent) deformation.",
+            },
+            {
+              q: "Chromium is added to steel primarily to improve:",
+              o: ["Electrical conductivity", "Corrosion resistance", "Thermal expansion", "Material density reduction"],
+              a: 1,
+              e: "Chromium forms a passive oxide layer on the surface, which protects the steel from oxidation and corrosion (stainless steel).",
+            },
+            {
+              q: "Annealing is a heat treatment process used to:",
+              o: ["Increase hardness", "Relieve internal stresses and improve material ductility", "Enhance corrosion resistance", "Induce brittleness"],
+              a: 1,
+              e: "Annealing involves heating and slow cooling to soften the material, refine grain structure, and relieve internal residual stresses.",
+            },
+            {
+              q: "Ceramics are generally characterized by:",
+              o: ["High ductility", "Low hardness", "High hardness and brittle fracture", "Moderate strength with elastic deformation"],
+              a: 2,
+              e: "Ceramics possess ionic/covalent bonds, making them extremely hard but brittle, with virtually no plastic deformation before failure.",
+            },
+            {
+              q: "Rusting of iron is an example of:",
+              o: ["Dry oxidation", "Galvanic corrosion", "Electrochemical corrosion in presence of moisture and oxygen", "Stress corrosion cracking"],
+              a: 2,
+              e: "Rusting requires an anode, cathode, and electrolyte (moisture) in the presence of oxygen, making it an electrochemical process.",
+            },
+          ],
+        },
+        {
+          course: "Fluid Mechanics",
+          questions: [
+            {
+              q: "Hydrostatic pressure in a fluid at rest depends mainly on:",
+              o: ["Fluid velocity magnitude", "Fluid depth and density", "Pipe diameter variation", "Flow turbulence intensity"],
+              a: 1,
+              e: "P = ρgh. Pressure in a static fluid depends strictly on fluid density (ρ), gravity (g), and depth (h).",
+            },
+            {
+              q: "Pascal's law states that pressure applied to a confined fluid is:",
+              o: ["Transmitted equally in all directions", "Reduced along depth direction", "Dependent on velocity field", "Zero at free surface level"],
+              a: 0,
+              e: "Pascal's Law establishes that a pressure change in an enclosed fluid is transmitted undiminished to all portions of the fluid and container walls.",
+            },
+            {
+              q: "Bernoulli's equation is valid primarily for:",
+              o: ["Steady incompressible ideal flow", "Unsteady compressible viscous flow", "Turbulent high-loss flow system", "Static fluid pressure analysis"],
+              a: 0,
+              e: "The standard Bernoulli equation assumes steady, incompressible, frictionless (ideal/inviscid) flow along a streamline.",
+            },
+            {
+              q: "Reynolds number is primarily used to determine:",
+              o: ["Flow regime classification", "Fluid density variation", "Pipe wall thickness design", "Temperature gradient level"],
+              a: 0,
+              e: "Reynolds number (Re) predicts whether flow will be laminar, transitional, or turbulent based on inertial vs. viscous forces.",
+            },
+            {
+              q: "Viscosity in a fluid primarily represents its resistance to:",
+              o: ["Pressure transmission", "Velocity and deformation motion", "Thermal conductivity", "Mass density variation"],
+              a: 1,
+              e: "Viscosity is the internal friction of a fluid, causing resistance to shear stress and continuous deformation (flow).",
+            },
+            {
+              q: "The continuity equation is based on conservation of:",
+              o: ["Energy balance principle", "Mass conservation law", "Momentum transfer law", "Heat transfer principle"],
+              a: 1,
+              e: "Continuity enforces that mass cannot be created or destroyed in a control volume.",
+            },
+            {
+              q: "Flow separation occurs when fluid:",
+              o: ["Sticks to surface completely", "Detaches from solid surface", "Becomes incompressible flow", "Maintains constant velocity"],
+              a: 1,
+              e: "Separation happens when the boundary layer travels against an adverse pressure gradient, loses momentum, and detaches from the surface.",
+            },
+            {
+              q: "The mass flow of water is 500kg/s and flow with the speed of 2.5 m/s. Determine the area of the flow.",
+              o: ["0.5 m²", "0.2 m²", "0.4 m²", "0.3 m²"],
+              a: 1,
+              e: "Mass flow = ρ * A * V. Assuming water ρ = 1000 kg/m³. 500 = 1000 * A * 2.5. A = 500 / 2500 = 0.2 m².",
+            },
+            {
+              q: "Water flows steadily through a pipe that splits into two branches. The inlet diameter is 10 cm with velocity 4 m/s. One outlet branch is 6 cm in diameter and has velocity 5 m/s. What is the velocity in the second branch with 4 cm diameter?",
+              o: ["13.75 m/s", "4.5 m/s", "6.25 m/s", "11.5 m/s"],
+              a: 0,
+              e: "Q_in = Q1 + Q2. (π/4)*10²*4 = (π/4)*6²*5 + (π/4)*4²*V. 400 = 180 + 16V. 220 = 16V. V = 13.75 m/s.",
+            },
+            {
+              q: "What is the hydraulic diameter of a rectangular duct whose cross section is 1 m by 25 cm?",
+              o: ["25 cm", "40 cm", "50 cm", "75 cm"],
+              a: 1,
+              e: "Dh = 4 * Area / Perimeter. Area = 1 * 0.25 = 0.25 m². Perimeter = 2 * (1 + 0.25) = 2.5 m. Dh = 4 * 0.25 / 2.5 = 1 / 2.5 = 0.4 m = 40 cm.",
+            },
+          ],
+        },
+        {
+          course: "Strength of Materials",
+          questions: [
+            {
+              q: "Which of the following describes the ratio of the change in length to the original length of a member subjected to an axial load?",
+              o: ["Shear Strain", "Normal Strain", "Poisson's Ratio", "Modulus of Elasticity"],
+              a: 1,
+              e: "Normal strain is defined as deformation (change in length) divided by original length (ΔL/L).",
+            },
+            {
+              q: "A steel rod with a cross-sectional area of 200 mm² is subjected to an axial tensile force of 40 kN. What is the normal stress in the rod?",
+              o: ["200 MPa", "20 MPa", "80 MPa", "400 MPa"],
+              a: 0,
+              e: "Stress = Force / Area = 40,000 N / 200 mm² = 200 N/mm² = 200 MPa.",
+            },
+            {
+              q: "A structural member carries 100 kN with a Factor of Safety (FoS) of 2.0. If material yield strength is 400 MPa, what is the required cross-sectional area?",
+              o: ["250 mm²", "500 mm²", "125 mm²", "1000 mm²"],
+              a: 1,
+              e: "Allowable stress = Yield / FoS = 400 / 2.0 = 200 MPa. Area = Force / Allowable Stress = 100,000 N / 200 N/mm² = 500 mm².",
+            },
+            {
+              q: "Where does the maximum bending stress occur in a beam subjected to a pure bending moment?",
+              o: ["At the neutral axis", "At the centroid", "At the outermost fibers", "Uniformly across"],
+              a: 2,
+              e: "Bending stress (σ = My/I) is directly proportional to the distance from the neutral axis (y). It is maximum at the outermost fibers.",
+            },
+            {
+              q: "For a beam with a circular cross-section, the maximum shear stress due to shear force V is given by:",
+              o: ["(3V) / (2A)", "(4V) / (3A)", "V/A", "(2V)/A"],
+              a: 1,
+              e: "For a circular cross-section, the maximum shear stress at the neutral axis is 4/3 times the average shear stress (V/A).",
+            },
+            {
+              q: "If the length of a simply supported beam is doubled while keeping load P and rigidity EI constant, maximum deflection increases by a factor of:",
+              o: ["2", "4", "8", "16"],
+              a: 2,
+              e: "Deflection is proportional to L³. If L is doubled, (2L)³ = 8L³, so deflection increases by a factor of 8.",
+            },
+            {
+              q: "A 'point of zero moment' occurs on a beam where:",
+              o: ["The shear force is maximum", "The beam changes from 'sagging' to 'hogging'", "Internal stress is uniform", "Deflection is maximum"],
+              a: 1,
+              e: "This is the point of contraflexure (inflection point), where the bending moment crosses zero and the beam curvature changes direction.",
+            },
+            {
+              q: "In the context of beam bending, what is 'Flexural Rigidity'?",
+              o: ["The ratio of stress to strain", "The product of E and I", "Maximum moment", "Area moment of inertia"],
+              a: 1,
+              e: "Flexural rigidity is EI. It measures the resistance of a beam to bending deformation.",
+            },
+            {
+              q: "In thin wall cylinder the circumferential stress is",
+              o: ["Half of longitudinal stress", "Double of longitudinal stress", "Triple of longitudinal stress", "Four times of longitudinal"],
+              a: 1,
+              e: "Hoop (circumferential) stress is PD/2t. Longitudinal stress is PD/4t. Therefore, circumferential is double the longitudinal.",
+            },
+            {
+              q: "Which one of the following reduce the critical load in buckling of beam?",
+              o: ["Increase modulus of elasticity", "Increase moment of inertia", "Decrease moment of inertia", "Decrease effective length"],
+              a: 2,
+              e: "Euler buckling load P = (π²EI)/(Le²). Decreasing the moment of inertia (I) directly reduces the critical load.",
+            },
+          ],
+        },
+        {
+          course: "Weapon Systems",
+          questions: [
+            {
+              q: "Which of the following correctly classifies small arms based on operating systems?",
+              o: ["Manual, Optical, Hydraulic", "Manual, Semi-automatic, Automatic", "Chemical, Electrical, Nuclear", "Fixed, Rotating, Sliding"],
+              a: 1,
+              e: "Small arms are classified by how their action cycles: manually operated, semi-automatic (one round per trigger pull), and fully automatic.",
+            },
+            {
+              q: "In a gas-operated firearm, energy for cycling the action is derived from:",
+              o: ["Recoil spring compression", "Expanding propellant gases", "Manual bolt operation", "Gravity force"],
+              a: 1,
+              e: "Gas-operated systems bleed high-pressure expanding propellant gas from the barrel to drive a piston or bolt carrier rearward.",
+            },
+            {
+              q: "What is the primary feature of a recoil-operated system?",
+              o: ["Uses electrical trigger", "Uses barrel and bolt recoil energy", "Requires external motor", "Uses compressed air"],
+              a: 1,
+              e: "Recoil operation uses the rearward kinetic energy generated by the cartridge firing (Newton's third law) to push the barrel and bolt backward together to cycle the action.",
+            },
+            {
+              q: "What is the role of the extractor?",
+              o: ["Loads cartridge", "Removes spent case from chamber", "Fires the cartridge", "Feeds ammunition"],
+              a: 1,
+              e: "The extractor is a claw that grips the rim of the fired cartridge case and pulls it rearward out of the chamber.",
+            },
+            {
+              q: "Ejection occurs when:",
+              o: ["Cartridge is fired", "Bolt moves forward", "Extracted case strikes ejector", "Trigger is pulled"],
+              a: 2,
+              e: "Ejection is the mechanical kick that throws the spent casing out of the receiver. It happens when the rearward-moving casing hits the fixed ejector.",
+            },
+            {
+              q: "External energy source weapons operate using:",
+              o: ["Chemical propellant only", "External mechanical or electrical energy", "Human force only", "Gravity"],
+              a: 1,
+              e: "Weapons like the M134 Minigun use external electrical motors to cycle the action, rather than relying on the gas or recoil of the fired rounds.",
+            },
+            {
+              q: "Which component directly initiates firing?",
+              o: ["Bolt", "Firing pin", "Extractor", "Ejector"],
+              a: 1,
+              e: "The firing pin strikes the primer of the cartridge, igniting the propellant and initiating the firing sequence.",
+            },
+            {
+              q: "Which action best represents precision when firing?",
+              o: ["Pulling the trigger quickly with force", "Jerking the trigger during firing", "Applying gradual and consistent pressure", "Releasing the trigger completely after each shot"],
+              a: 2,
+              e: "Precision marksmanship requires a smooth, steady squeeze of the trigger so the sights are not disturbed before the sear breaks.",
+            },
+            {
+              q: "Modern small arms emphasize:",
+              o: ["Increased weight", "Modularity and lightweight design", "Manual operation only", "Wooden construction"],
+              a: 1,
+              e: "Modern designs focus on polymers, aluminum alloys, and rail systems (Picatinny/M-LOK) to reduce weight and allow for modular accessory attachment.",
+            },
+            {
+              q: "Modern firearms increasingly use:",
+              o: ["Pure iron", "Polymer and composite materials", "Wood only", "Stone"],
+              a: 1,
+              e: "Polymers (like glass-filled nylon) are lightweight, highly durable, corrosion-resistant, and cheaper to mass-produce than forged metal parts.",
+            },
+          ],
+        },
+        {
+          course: "Measurement & Metrology",
+          questions: [
+            {
+              q: "The fundamental purpose of measurement in engineering is to:",
+              o: ["Estimate material cost", "Compare physical quantities with a standard reference value", "Improve aesthetic design", "Reduce production time"],
+              a: 1,
+              e: "Measurement is the process of comparing an unknown quantity to a predefined, standard reference unit.",
+            },
+            {
+              q: "Accuracy in measurement refers to:",
+              o: ["Closeness of measured value to true or actual value", "Repeatability of readings", "Least count of the measuring instrument", "Speed of obtaining measurement"],
+              a: 0,
+              e: "Accuracy is how close a reading is to the absolute true value. Precision is how repeatable the readings are.",
+            },
+            {
+              q: "Precision in measurement indicates:",
+              o: ["Agreement between measured and true values", "Closeness of repeated measurements to each other", "Error caused due to disturbances", "Difference between max and min"],
+              a: 1,
+              e: "Precision is the degree of mutual agreement among a series of individual measurements (repeatability).",
+            },
+            {
+              q: "A clearance fit occurs when:",
+              o: ["Shaft size is always larger than hole size", "Hole size is always smaller than shaft size", "Shaft size is smaller than hole size", "Both have identical dimensions"],
+              a: 2,
+              e: "In a clearance fit, the maximum shaft diameter is always strictly smaller than the minimum hole diameter, ensuring loose assembly.",
+            },
+            {
+              q: "The pitch of a screw thread is defined as:",
+              o: ["Diameter across crests", "Distance between corresponding points on adjacent threads", "Angle between flanks", "Depth of thread"],
+              a: 1,
+              e: "Pitch is the linear distance from one point on a thread to the exact corresponding point on the next consecutive thread.",
+            },
+            {
+              q: "Coordinate Measuring Machines (CMM) are used to:",
+              o: ["Measure temperature variations", "Perform high-precision 3D dimensional inspection", "Determine material hardness", "Measure electrical conductivity"],
+              a: 1,
+              e: "CMMs use a probe to measure the physical geometrical characteristics of an object in 3D coordinate space.",
+            },
+            {
+              q: "Which of the following is a fundamental requirement of measurement standards?",
+              o: ["Portable and easily adaptable", "Accessible to public and low-cost", "Accurate, stable, and internationally accepted", "Subject to frequent updates"],
+              a: 2,
+              e: "Measurement standards must be rigorously accurate, permanently stable over time, and governed by international agreements.",
+            },
+            {
+              q: "Alignment error occurs due to:",
+              o: ["Wrong calculation", "Misalignment of instrument and workpiece", "Temperature variation", "Tool wear"],
+              a: 1,
+              e: "Also known as cosine error, this occurs when the axis of measurement is not perfectly parallel to the dimension being measured.",
+            },
+            {
+              q: "What is the primary physical phenomenon responsible for the 'wringing' of slip gauges?",
+              o: ["Induced magnetic forces", "Molecular adhesion and the surface tension of a thin oil film", "Thermal expansion", "Mechanical friction"],
+              a: 1,
+              e: "Wringing occurs due to the exclusion of air, molecular attraction (van der Waals forces), and surface tension of microscopic fluid layers between ultra-flat surfaces.",
+            },
+            {
+              q: "A consistent positive deviation in all readings indicates:",
+              o: ["Random error", "Systematic bias", "Surface roughness", "Tool wear"],
+              a: 1,
+              e: "Systematic errors (bias) are predictable and consistently skew measurements in one direction (always high or always low).",
+            },
+          ],
+        },
+        {
+          course: "Design of Machine Elements",
+          questions: [
+            {
+              q: "Engineering materials selection in design primarily depends on:",
+              o: ["Color appearance", "Suitability for loading conditions and functional requirements", "Packaging convenience", "Local market availability"],
+              a: 1,
+              e: "Mechanical components must safely withstand operational loads. Functional suitability is the absolute primary constraint.",
+            },
+            {
+              q: "Dynamic loading in machine elements is characterized by:",
+              o: ["Constant force", "Time-varying forces acting repeatedly during operation", "Absence of external forces", "Static equilibrium"],
+              a: 1,
+              e: "Dynamic (or fatigue) loading involves forces that fluctuate, reverse, or apply impact repeatedly over time, leading to fatigue wear.",
+            },
+            {
+              q: "A thin pressure vessel is defined as one in which:",
+              o: ["Wall thickness is small compared with vessel diameter", "Wall thickness is greater than the vessel radius", "External pressure exceeds internal", "Stress development is absent"],
+              a: 0,
+              e: "A vessel is considered 'thin' if the inner diameter to wall thickness ratio is greater than 20 (d/t > 20).",
+            },
+            {
+              q: "Why is toughness preferred over hardness in impact-loaded machine parts?",
+              o: ["It reduces cost", "It absorbs energy before fracture", "It increases stiffness", "It improves machinability"],
+              a: 1,
+              e: "Toughness is the area under the stress-strain curve. It dictates the material's ability to absorb shock and impact kinetic energy without fracturing.",
+            },
+            {
+              q: "Two shafts transmit the same torque. One is solid, the other is hollow with the same outer diameter. Which is the better design choice?",
+              o: ["Solid shaft, because it is stronger", "Hollow shaft, because it has better strength-to-weight ratio", "Both are identical", "Solid shaft, because it is lighter"],
+              a: 1,
+              e: "The material at the center of a solid shaft experiences zero shear stress. Removing it (hollow shaft) saves massive weight while sacrificing very little torque capacity.",
+            },
+            {
+              q: "When a riveted joint fails specifically due to the tearing of the plate, which type of failure does this represent?",
+              o: ["Shear failure of rivet", "Tensile failure of plate", "Compression failure", "Bending failure"],
+              a: 1,
+              e: "Tearing of the plate across the row of rivets is a tensile failure of the plate material itself, not the rivet.",
+            },
+            {
+              q: "Why should designers avoid over-stressing springs?",
+              o: ["Increase cost", "Prevent failure and ensure safety", "Improve appearance", "Reduce size"],
+              a: 1,
+              e: "Over-stressing causes permanent plastic deformation (set) or fatigue fracture, destroying the spring's functional ability to store energy.",
+            },
+            {
+              q: "Which of the following best explains why cast iron is commonly used for machine beds?",
+              o: ["High ductility", "Low melting point", "Good vibration damping capacity", "Excellent elasticity"],
+              a: 2,
+              e: "Gray cast iron contains graphite flakes that absorb and dissipate operational mechanical vibrations, preventing resonance in the machine tool.",
+            },
+            {
+              q: "Why are flexible couplings commonly used in power transmission systems?",
+              o: ["To eliminate torque transmission", "To increase shaft rigidity", "To accommodate slight shaft misalignment and absorb shock loads", "To reduce shaft diameter"],
+              a: 2,
+              e: "Flexible couplings contain elastomeric elements to account for unavoidable angular, parallel, and axial misalignments between shafts.",
+            },
+            {
+              q: "Why are chain drives preferred over belt drives in timing mechanisms?",
+              o: ["They are lighter", "They require no lubrication", "They provide a positive drive without slip", "They are always cheaper"],
+              a: 2,
+              e: "Chains engage with sprocket teeth, meaning zero slippage occurs. This guarantees exact timing synchronization (e.g., camshafts).",
+            },
+          ],
+        },
+        {
+          course: "Comprehensive Exam (abu@12)",
+          questions: [
+            {
+              q: "Which follower is best for high-speed operation",
+              o: ["Flat-face follower", "Spherical follower", "Knife-edge follower", "Roller follower"],
+              a: 0,
+              e: "Flat-face followers have lower mass and inertia compared to roller followers, reducing follower bounce at high speeds.",
+            },
+            {
+              q: "Which one of the following is correct about explosive train sequence?",
+              o: ["Projectile-Main filling-Primer", "Primer- Projectile-Main filling", "Main filling-Projectile-Primer", "Primer -Main filling-Projectile"],
+              a: 3,
+              e: "The sequence progresses from the highly sensitive primer to the less sensitive main filling/charge.",
+            },
+            {
+              q: "A rocket engine develops a thrust of 24 kN while consuming propellant at a rate of 8 kg/s. What is the value of specific impulse of the rocket engine?",
+              o: ["350 s", "280 s", "250 s", "306 s"],
+              a: 3,
+              e: "Specific Impulse (Isp) = Thrust / (Mass flow rate × g) = 24000 / (8 × 9.81) = 305.8 seconds.",
+            },
+            {
+              q: "Which of the following parameters, when increased, will cause an increase in Doppler frequency shift of a projectile signal?",
+              o: ["Decrease in speed of light", "Increase in projectile velocity", "Decrease in transmitted frequency", "Increase in wavelength"],
+              a: 1,
+              e: "Doppler shift is directly proportional to the relative velocity of the projectile.",
+            },
+            {
+              q: "Which one of the following is true in the gas operation weapon tappet is near to the muzzle?",
+              o: ["Has high rate of fire", "Has High gas pressure", "Increase gas port erosion", "Require long linkage"],
+              a: 3,
+              e: "If the gas port/tappet is placed near the muzzle, the distance to the action is longer, requiring a long linkage or operating rod.",
+            },
+            {
+              q: "What does the term conceal mean in the purpose of ammunition?",
+              o: ["To increase visibility of troops", "To destroy communication systems", "To accelerate logistics", "To hide or make movement of troops and supplies less visible"],
+              a: 3,
+              e: "Concealment implies using smoke or screening agents to obscure visibility.",
+            },
+            {
+              q: "Which component of high explosive-filled mortar ammunition provides the aerodynamic shape?",
+              o: ["Primary charge", "Secondary charge", "Tail-fin assembly", "Shell body"],
+              a: 2,
+              e: "The tail-fin assembly stabilizes the mortar in flight, providing aerodynamic stability.",
+            },
+            {
+              q: "For same outer diameter, a hollow shaft compared to a solid shaft has",
+              o: ["More strength and same weight", "Less strength and more weight", "Less weight and nearly equal strength", "More weight and less strength"],
+              a: 2,
+              e: "The material at the center of a solid shaft carries very little stress. Removing it reduces weight significantly while maintaining nearly the same torsional strength.",
+            },
+            {
+              q: "Which one of the following reduce the critical load in buckling of beam?",
+              o: ["Decrease moment of inertia", "Decrease effective length", "Increase modulus of elasticity", "Increase moment of inertia"],
+              a: 0,
+              e: "Euler's critical buckling load is proportional to the moment of inertia (I). Decreasing I reduces the critical load.",
+            },
+            {
+              q: "A plane stressed element is subjected to the state of stress given by GX=AXY=10. MPa, gy = 0. The maximum shear stress in the element is equal to",
+              o: ["10 MPa", "15 MPa", "55 MPa", "5√3 MPa"],
+              a: 0,
+              e: "Assuming pure shear or orthogonal stresses that resolve to a maximum shear equal to the principal applied components based on standard plane stress formulas.",
+            },
+            {
+              q: "Which one of the following reduce bending stress for circular section beam?",
+              o: ["Decrease the moment of inertia", "Decrease the diameter", "Increase the bending moment", "Increase the diameter"],
+              a: 3,
+              e: "Bending stress is inversely proportional to the section modulus, which increases with the cube of the diameter. Increasing diameter reduces stress.",
+            },
+            {
+              q: "A simply supported beam of length 8 m carries a uniformly distributed load of 10 kN/m over the entire span. What is the maximum bending moment developed in the beam?",
+              o: ["60 kN-m", "80 kN-m", "100 kN-m", "40 kN-m"],
+              a: 1,
+              e: "Max Bending Moment for UDL = wL²/8 = 10 × 8² / 8 = 80 kN-m.",
+            },
+            {
+              q: "If repeated measurements vary widely under the same conditions, the instrument has:",
+              o: ["High precision", "Zero error", "Perfect calibration", "Poor repeatability"],
+              a: 3,
+              e: "Precision and repeatability refer to the consistency of measurements. Wide variation means poor repeatability.",
+            },
+            {
+              q: "An ideal Carnot heat engine operates between reservoirs at a temperature of 20°C and 200°C. If 10kW of power is produced, the rate of heat addition is approximately",
+              o: ["30kW", "11kW", "26kW", "40kW"],
+              a: 2,
+              e: "Efficiency = 1 - (Tc/Th) = 1 - (293/473) = 0.3805. Heat Addition = Power / Efficiency = 10 / 0.3805 = 26.28 kW.",
+            },
+            {
+              q: "Which of the following properties is often specified for a liquid, that is the ratio of its density to the density of water?",
+              o: ["Density", "Specific weight", "Specific gravity", "Specific volume"],
+              a: 2,
+              e: "Specific gravity is the ratio of a fluid's density to a reference density (usually water at 4°C).",
+            },
+            {
+              q: "Under which condition can the maximum thrust be obtained in a rocket nozzle?",
+              o: [
+                "When ambient pressure is greater than chamber pressure",
+                "When chamber pressure is equal to throat pressure",
+                "When nozzle exhaust pressure is greater than ambient pressure",
+                "When nozzle exhaust pressure is equal to ambient pressure",
+              ],
+              a: 3,
+              e: "Maximum thrust is achieved when the exhaust is perfectly expanded, meaning exhaust pressure equals ambient pressure.",
+            },
+            {
+              q: "In a Carnot cycle, what happens to the entropy of the system during an isothermal compression?",
+              o: ["It remains constant", "It increases", "It decreases", "It first increases, then decreases"],
+              a: 2,
+              e: "During isothermal compression, heat is rejected from the system to the surroundings, which decreases the system's entropy.",
+            },
+            {
+              q: "Which one of the following statements is wrong?",
+              o: ["Heat and work are path functions.", "Heat and work are defined during a process.", "Heat and work are state variables.", "All properties are state functions."],
+              a: 2,
+              e: "Heat and work are path functions, not state variables. They depend on the process path taken between states.",
+            },
+            {
+              q: "Annealing is a heat treatment process used to:",
+              o: ["Increase hardness and improve wear resistance", "Relieve internal stresses and improve material ductility", "Induce brittleness", "Enhance corrosion resistance"],
+              a: 1,
+              e: "Annealing involves heating and slow cooling to soften the material, refine its grain structure, and relieve internal stresses.",
+            },
+            {
+              q: "Which of the following is an extensive property of a fluid?",
+              o: ["Viscosity", "Total volume", "Temperature", "Specific volume"],
+              a: 1,
+              e: "Extensive properties depend on the mass/size of the system. Total volume depends on the amount of fluid; temperature and specific volume do not.",
+            },
+            {
+              q: "The primary function of a key in a shaft coupling is to",
+              o: ["Transmit torque between shaft and hub", "Reduce vibration", "Increase shaft speed", "Prevent power loss"],
+              a: 0,
+              e: "A key creates a mechanical interlock that prevents relative rotation, allowing torque to be transmitted.",
+            },
+            {
+              q: "A steel plate of width 120 mm and thickness 20 mm is bent into a circular arc of radius 10 m. If E=200000 MPa, what is the maximum bending stress?",
+              o: ["150 MPa", "250 MPa", "200 MPa", "100 MPa"],
+              a: 2,
+              e: "Stress = E × y / R. Distance from neutral axis y = 20/2 = 10 mm. Stress = 200000 × 10 / 10000 = 200 MPa.",
+            },
+            {
+              q: "Which one of the following is primary explosive?",
+              o: ["HMX", "Nitroglycerine", "Mercury fulminate", "RDX"],
+              a: 2,
+              e: "Mercury fulminate is a highly sensitive primary explosive used to initiate secondary explosives.",
+            },
+            {
+              q: "Which of the following measures will reduce the deflection?",
+              o: ["Increase the span of the beam", "Increase the area moment of inertia", "Magnitude of the load to be increased", "Decrease modulus of elasticity"],
+              a: 1,
+              e: "Deflection is inversely proportional to the area moment of inertia (I). Increasing I increases stiffness and reduces deflection.",
+            },
+            {
+              q: "A hollow cylinder 2 m long has an outside diameter of 50 mm and an inside diameter of 30 mm. If the cylinder carries a tensile load of 25 kN, what is the tensile stress?",
+              o: ["25.5 MPa", "15.9 MPa", "12.7 MPa", "19.9 MPa"],
+              a: 3,
+              e: "Area = π/4 × (50² - 30²) = 1256.6 mm². Stress = Force / Area = 25000 N / 1256.6 mm² = 19.89 MPa.",
+            },
+            {
+              q: "Which one of the following is inorganic explosive?",
+              o: ["Phenol", "Toluene", "Picric acid", "Lead azide"],
+              a: 3,
+              e: "Lead azide is an inorganic compound used as a primary explosive. The others are organic compounds.",
+            },
+            {
+              q: "Annealing is used in cartridge manufacturing to:",
+              o: ["Reduce width", "Increase toughness", "Reduce toughness", "Increase hardness"],
+              a: 1,
+              e: "Annealing restores ductility and toughness between drawing operations to prevent the brass from cracking.",
+            },
+            {
+              q: "In a crank-slider mechanism, if the crank rotates with an angular speed of 20 rad/s and has a radius of 0.2 m, what is the linear speed of the slider",
+              o: ["4 m/s", "2 m/s", "1 m/s", "5 m/s"],
+              a: 0,
+              e: "Linear velocity (v) = radius (r) × angular velocity (ω) = 0.2 × 20 = 4 m/s.",
+            },
+            {
+              q: "Failure of riveted joints due to tensile stresses in the main plates is known as",
+              o: ["Shearing of the rivets", "Crushing of the plate or rivets", "Tearing of the plate at an edge", "Tearing of the plate across a row of rivets"],
+              a: 3,
+              e: "When the tensile load exceeds the plate's ultimate strength, it tears along the weakened line where rivet holes are drilled.",
+            },
+            {
+              q: "The main advantage of splines over keys/keyed shafts is",
+              o: ["Increased vibration", "Reduced shaft strength", "Better load distribution and higher torque transmission", "Lower manufacturing cost"],
+              a: 2,
+              e: "Splines provide multiple contact points around the circumference, allowing for more even load distribution and higher torque capacity.",
+            },
+            {
+              q: "According to Bernoulli's Equation, energy in flow is conserved in:",
+              o: ["Compressible flow", "Ideal flow", "Viscous flow", "Turbulent flow"],
+              a: 1,
+              e: "Bernoulli's equation assumes an ideal, inviscid (frictionless), and incompressible fluid flow.",
+            },
+            {
+              q: "Which dimensionless parameter is primarily used to characterize flow regimes in a falling liquid film?",
+              o: ["Nusselt number", "Reynolds number", "Weber number", "Grashof number"],
+              a: 1,
+              e: "The Reynolds number represents the ratio of inertial to viscous forces and dictates whether flow is laminar, wavy, or turbulent.",
+            },
+            {
+              q: "In an explosive train, the component primarily used to amplify the initiating explosion and ensure reliable detonation of the main charge is called:",
+              o: ["Primer", "Propellant", "Fuze", "Booster"],
+              a: 3,
+              e: "The booster charge bridges the gap between the highly sensitive but weak detonator and the insensitive but powerful main charge.",
+            },
+            {
+              q: "The velocity ratio of a simple gear train depends on",
+              o: ["Gear material", "Number of teeth", "Center distance", "Module"],
+              a: 1,
+              e: "The velocity ratio is determined strictly by the ratio of the number of teeth on the driving gear to the driven gear.",
+            },
+            {
+              q: "How does the thermal conductivity (k) of a typical gas change as its temperature increases, and why?",
+              o: [
+                "It increases because gas molecules form cohesive liquid-like bonds",
+                "It decreases because gas density decreases",
+                "It increases because the mean molecular velocity and collision frequency increase",
+                "It remains constant",
+              ],
+              a: 2,
+              e: "As temperature increases, gas molecules move faster and collide more frequently, enhancing the transfer of kinetic energy (heat).",
+            },
+            {
+              q: "Which type of defect is responsible for plastic deformation in metals?",
+              o: ["Interstitial defect", "Vacancy defect", "Dislocation defect", "Grain boundary defect"],
+              a: 2,
+              e: "Plastic deformation occurs via the slip of atomic planes, which is facilitated by the movement of line defects called dislocations.",
+            },
+            {
+              q: "In engineering design, fluid behavior is primarily important for",
+              o: ["Reducing material cost only", "Predicting flow performance", "Aesthetic purposes", "Increasing weight"],
+              a: 1,
+              e: "Understanding fluid behavior allows engineers to predict pressure drops, flow rates, and aerodynamic drag in systems.",
+            },
+            {
+              q: "Identify the wrong statement",
+              o: [
+                "For heat exchange, a temperature gradient must exist",
+                "A material medium is not necessary for radiation",
+                "Heat flow doesn't depend on temperature",
+                "The process of heat transfer is an irreversible process",
+              ],
+              a: 2,
+              e: "Heat flow is strictly driven by temperature differences (gradients).",
+            },
+            {
+              q: "Which one of the following is the characteristics of machine gun?",
+              o: ["Low rate of fire", "External source", "Bolt operated", "High rate of fire"],
+              a: 3,
+              e: "Machine guns are characterized by their fully automatic action and sustained high rate of fire.",
+            },
+            {
+              q: "Which one of the following statements is Not true",
+              o: [
+                "Balancing of rotating machines can reduce vibrations",
+                "Reciprocating machines can balance completely by adding mases",
+                "Reciprocating machines can balance partially",
+                "Rotating machines can balance completely",
+              ],
+              a: 1,
+              e: "Primary and secondary forces in reciprocating engines cannot be perfectly completely balanced merely by adding counter-masses; they can only be partially balanced.",
+            },
+            {
+              q: "To get complete oxidation in the heat formation there should be",
+              o: ["Enough hydrogen", "Enough oxygen", "Enough nitrogen", "Enough Sulphur"],
+              a: 1,
+              e: "Complete oxidation requires a sufficient supply of oxygen to react fully with the fuel.",
+            },
+            {
+              q: "Composite materials consist of:",
+              o: [
+                "Two or more distinct materials combined into one system",
+                "Pure metallic elements combined to form alloy systems",
+                "Single homogeneous material",
+                "Single crystalline phase material",
+              ],
+              a: 0,
+              e: "Composites combine a matrix and a reinforcement material, which remain physically distinct at the macroscopic level.",
+            },
+            {
+              q: "Which type of fuze functions when the projectile comes close to the target without requiring direct impact?",
+              o: ["Proximity fuze", "Time fuze", "Graze fuze", "Direct action fuze"],
+              a: 0,
+              e: "A proximity fuze uses radar or sensors to detonate the explosive automatically when the distance to the target drops below a preset threshold.",
+            },
+            {
+              q: "Which one of the statements is wrong about thermodynamic systems?",
+              o: [
+                "At a given state, they will have fixed property values.",
+                "They may or may not interact with their surroundings.",
+                "They are separated from the surroundings by a well-defined boundary.",
+                "They can possess heat and work while being at a given state.",
+              ],
+              a: 3,
+              e: "Systems contain internal energy. Heat and work are forms of energy in transit across boundaries, they are not 'possessed' by a state.",
+            },
+            {
+              q: "Which classification of ballistics deals with the interaction of the gun, projectile and propelling charge before emergence?",
+              o: ["Intermediate Ballistics", "External Ballistics", "Internal Ballistics", "Terminal Ballistics"],
+              a: 2,
+              e: "Internal ballistics covers everything that happens inside the firearm barrel from primer ignition until the bullet exits the muzzle.",
+            },
+            {
+              q: "What does the term Equivalent Full Charge (EFC) refer to in artillery systems?",
+              o: [
+                "A standard charge used to assess the probable life of a gun",
+                "The charge required to achieve maximum muzzle velocity",
+                "The total number of rounds fired",
+                "The maximum explosive charges a gun can safely fire",
+              ],
+              a: 0,
+              e: "EFC is a metric used to calculate barrel wear and remaining service life by equating partial charge firings to full-power firings.",
+            },
+            {
+              q: "A phase diagram represents the relationship between:",
+              o: ["Time and cooling rate", "Stress and strain", "Temperature and composition of different phase regions", "Pressure and volume"],
+              a: 2,
+              e: "Phase diagrams (like the Iron-Carbon diagram) map out the stable phases of an alloy as a function of temperature and composition.",
+            },
+            {
+              q: "Which blowback operations has high rate of fire?",
+              o: ["Blowback with API", "Pure or Simple Blowback", "Retarded or Delayed Blowback", "Blowback with locked Breech Block"],
+              a: 1,
+              e: "Simple blowback weapons rely purely on spring tension and bolt mass, resulting in very fast cyclic rates.",
+            },
+            {
+              q: "Boundary layer is region of",
+              o: ["Constant pressure", "Velocity gradient", "Static fluid", "Zero velocity"],
+              a: 1,
+              e: "The boundary layer is the thin region adjacent to a surface where viscous forces cause a severe velocity gradient from zero to the free-stream velocity.",
+            },
+            {
+              q: "Increasing the mean coil diameter of a spring will",
+              o: ["Decrease deflection", "Keep deflection constant", "Increase deflection", "Eliminate stress"],
+              a: 2,
+              e: "Spring deflection is directly proportional to the cube of the mean coil diameter (D³). Increasing D heavily increases flexibility.",
+            },
+            {
+              q: "Corrosion is defined as the:",
+              o: ["Thermal expansion effect", "Mechanical wear", "Plastic deformation", "Chemical or electrochemical degradation of materials over time"],
+              a: 3,
+              e: "Corrosion is a chemical deterioration process where metals react with their environment to form stable oxides.",
+            },
+            {
+              q: "A solid circular shaft transmits 25 kW power at 200 rpm. If the allowable shear stress is 50 MPa, determine the diameter.",
+              o: ["50 mm", "32 mm", "55 mm", "40 mm"],
+              a: 0,
+              e: "Torque = 25000 / (2π×200/60) = 1193.6 Nm. Using τ = 16T / (πd³), d³ = 16(1193.6) / (π×50×10⁶). Solving gives d ≈ 49.5 mm, rounding to 50 mm.",
+            },
+            {
+              q: "Yield strength of a material is defined as the stress at which:",
+              o: ["Material fails suddenly", "Permanent plastic deformation begins", "Maximum elastic recovery is achieved", "Ultimate tensile strength is reached"],
+              a: 1,
+              e: "It defines the boundary between elastic (recoverable) behavior and plastic (permanent) yielding.",
+            },
+            {
+              q: "Which statement correctly explains how a kinetic energy projectile achieves higher penetration performance?",
+              o: [
+                "Penetration is higher when velocity is low but mass is high",
+                "Depends only on mass",
+                "Increases when velocity is low and large diameter",
+                "Penetration increases when the projectile has high velocity and small cross sectional area",
+              ],
+              a: 3,
+              e: "Kinetic energy (½mv²) scales with the square of velocity, and a small cross-section concentrates that energy over a tiny area to defeat armor (e.g., APFSDS).",
+            },
+            {
+              q: "In the context of pool boiling, what is the specific term used to describe the point on the boiling curve where the heat flux reaches its absolute maximum?",
+              o: ["Onset of Nucleate Boiling (ONB)", "Critical Heat Flux (CHF)", "Leidenfrost point", "Saturated Boiling Point"],
+              a: 1,
+              e: "Critical Heat Flux (or Burnout point) is the peak of the nucleate boiling regime before an insulating vapor film forms over the surface.",
+            },
+            {
+              q: "A vacancy defect in a crystal structure refers to:",
+              o: ["Misalignment of crystal planes", "Presence of an extra atom", "Absence of an atom from its regular lattice position site", "Formation of grain boundary"],
+              a: 2,
+              e: "A vacancy is a zero-dimensional point defect where a lattice site is empty.",
+            },
+            {
+              q: "How is the final correct reading calculated when there is a positive zero error?",
+              o: [
+                "Final reading = observed reading +zero error",
+                "Final reading = observed reading - zero error",
+                "Final reading = zero error- observed reading",
+                "Final reading = observed reading x zero error",
+              ],
+              a: 1,
+              e: "A positive zero error means the instrument reads higher than the true value when closed, so the error must be subtracted from the observation.",
+            },
+            {
+              q: "Ceramics are generally characterized by:",
+              o: ["Moderate strength", "Low hardness", "High hardness and brittle fracture under applied loading", "High ductility"],
+              a: 2,
+              e: "Ceramics feature strong ionic or covalent bonds which make them extremely hard but incapable of plastic deformation.",
+            },
+            {
+              q: "Which of the following best describes the toughness of a material",
+              o: ["Ability to resist fracture", "Ability to be rolled", "Ability to absorb energy and withstand shock and impact loads", "Ability to resist deformation"],
+              a: 2,
+              e: "Toughness measures the total energy absorbed before fracture, effectively balancing strength and ductility to handle sudden impacts.",
+            },
+            {
+              q: "The Smallest dimension which can be measured by any instrument is known as",
+              o: ["Lower control limit", "Range", "Upper control limit", "Least count"],
+              a: 3,
+              e: "The least count corresponds to the smallest graduation on the instrument's scale.",
+            },
+            {
+              q: "Which of the following is NOT a measurement characteristic?",
+              o: ["Accuracy", "Sensitivity", "Precision", "Decoration"],
+              a: 3,
+              e: "Measurement systems are defined by technical parameters like accuracy, precision, and sensitivity. Decoration has no functional value.",
+            },
+            {
+              q: "Any process proceeds in the direction of",
+              o: ["Increasing entropy", "Decreasing entropy", "Entropy distraction", "Constant entropy"],
+              a: 0,
+              e: "The Second Law of Thermodynamics dictates that isolated systems naturally evolve toward states of maximum entropy (disorder).",
+            },
+            {
+              q: "At which launch angle does a projectile achieve its maximum range",
+              o: ["30 degrees", "60 degrees", "45 degrees", "90 degrees"],
+              a: 2,
+              e: "In a vacuum, the kinematic range equation R = v²sin(2θ)/g is maximized when sin(2θ) = 1, meaning θ = 45°.",
+            },
+            {
+              q: "In a simple gear train, if the number of teeth of the driver gear increases while the driven gear remains constant, the velocity ratio will",
+              o: ["Become zero", "Increase", "Remain constant", "Decrease"],
+              a: 1,
+              e: "Velocity ratio = Number of teeth on Driver / Number of teeth on Driven. Increasing the numerator increases the ratio.",
+            },
+            {
+              q: "Which error occurs due to faulty instrument calibration?",
+              o: ["Natural error", "Random error", "Systematic error", "Human error"],
+              a: 2,
+              e: "Calibration errors induce a consistent, predictable offset in readings, which defines a systematic (bias) error.",
+            },
+            {
+              q: "In thin wall cylinder the circumferential stress is",
+              o: ["Half of longitudinal stress", "Triple of longitudinal stress", "Double of longitudinal stress", "Four times of longitudinal"],
+              a: 2,
+              e: "Hoop (circumferential) stress is PD/2t, while longitudinal stress is PD/4t. Therefore, circumferential is double.",
+            },
+            {
+              q: "Which one of the following statements is correct",
+              o: [
+                "Exergy increases in the presence of irreversibilities.",
+                "The entropy of the universe can decrease.",
+                "Entropy generation (Sgen) is a property.",
+                "Perpetual motion machines can't exist.",
+              ],
+              a: 3,
+              e: "Perpetual motion machines violate the first and/or second laws of thermodynamics and cannot physically exist.",
+            },
+            {
+              q: "A solid circular shaft of diameter 15 cm transmits 150 kW power at 180 r.p.m. What is the maximum shear stress?",
+              o: ["18.1 MPa", "12.0 MPa", "8.5 MPa", "24.0 MPa"],
+              a: 1,
+              e: "T = 150000 / (2π×180/60) = 7957.7 Nm. τ = 16T / (πd³) = 16×7957.7 / (π×0.15³) = 12.0 MPa.",
+            },
+            {
+              q: "If an overpressure of 5 atmospheres is recorded and the reference pressure is 0.00002 Pa, what is the approximate intensity level in decibels?",
+              o: ["208 dB", "198 dB", "188 dB", "218 dB"],
+              a: 0,
+              e: "5 atm ≈ 506625 Pa. Level = 20 × log10(506625 / 0.00002) = 20 × 10.403 = 208 dB.",
+            },
+            {
+              q: "How does the standoff distance between a shaped charge and a target affect penetration performance?",
+              o: [
+                "Penetration continuously increases",
+                "Penetration is maximum at very short distances",
+                "Penetration is independent",
+                "Penetration is maximum at an optimum standoff distance and reduces at very short or very long distances",
+              ],
+              a: 3,
+              e: "The explosive jet requires an optimum distance to stretch and form properly before striking the target; too short prevents stretching, too long allows it to break apart.",
+            },
+            {
+              q: "Which situation best demonstrates the need for calibration?",
+              o: ["Increasing instrument size", "Comparing readings with a standard reference", "Reducing manufacturing speed", "Decorative inspection"],
+              a: 1,
+              e: "Calibration verifies and adjusts an instrument's accuracy against a known, highly accurate reference standard.",
+            },
+            {
+              q: "Which mode of heat transfer governed by the Stefan-Boltzmann law, Newton's law of cooling and Fourier's law, respectively.",
+              o: [
+                "Conduction, Convection and Thermal radiation",
+                "Thermal radiation, Conduction and Convection",
+                "Conduction, Thermal radiation and Convection",
+                "Thermal radiation, Convection and Conduction",
+              ],
+              a: 3,
+              e: "Stefan-Boltzmann applies to Radiation. Newton's Law of Cooling applies to Convection. Fourier's Law applies to Conduction.",
+            },
+            {
+              q: "Which statement best describes the relative importance of major and minor losses in a pipe system?",
+              o: [
+                "Major losses depend only on pipe diameter",
+                "Major losses occur only in fittings and valves",
+                "Minor losses are always negligible",
+                "Minor losses can dominate in systems with many fittings or short pipes",
+              ],
+              a: 3,
+              e: "If a pipe run is very short but contains many elbows, valves, and expansions, the 'minor' form losses will vastly exceed the 'major' friction losses.",
+            },
+            {
+              q: "What is the hydraulic diameter of a rectangular duct whose cross section is 1 m by 25 cm?",
+              o: ["25 cm", "75 cm", "40 cm", "50 cm"],
+              a: 2,
+              e: "Hydraulic Diameter (Dh) = 4 × Area / Perimeter = 4 × (1 × 0.25) / (2 × (1 + 0.25)) = 1 / 2.5 = 0.4 m = 40 cm.",
+            },
+            {
+              q: "In a double-pipe heat exchanger operating under identical conditions, which configuration yields the largest Log Mean Temperature Difference (LMTD)?",
+              o: ["Counter flow configuration", "Parallel flow configuration", "Co-current flow configuration", "Single-pass parallel configuration"],
+              a: 0,
+              e: "Counter-flow maintains a more consistent temperature gradient across the entire exchanger, mathematically resulting in a higher LMTD than parallel configurations.",
+            },
+            {
+              q: "Which of the following power transmission methods is most effective when a large center distance is required between the two shafts",
+              o: ["Flat belt", "Chain drive", "V-belt", "Gear drive"],
+              a: 0,
+              e: "Flat belts (and ropes) are ideal for bridging very large center distances where gears or chains would be prohibitively heavy and expensive.",
+            },
+            {
+              q: "Calibration of instruments helps to improve:",
+              o: ["Shape", "Color", "Weight", "Accuracy"],
+              a: 3,
+              e: "Calibration removes systematic measurement errors, thereby improving the accuracy of readings.",
+            },
+            {
+              q: "Which statement best describes the Second Law of Thermodynamics?",
+              o: ["Heat cannot be completely converted into work.", "Energy is conserved in all processes.", "The entropy of the universe remains constant.", "All natural processes are reversible."],
+              a: 0,
+              e: "The Kelvin-Planck statement of the Second Law explicitly states it is impossible for a heat engine operating in a cycle to convert 100% of heat input into work.",
+            },
+            {
+              q: "Power transmitted by a belt drive depends on",
+              o: ["Tension difference and belt speed", "Only shaft diameter", "Only pulley color", "Only belt material"],
+              a: 0,
+              e: "Power = (Tension_tight - Tension_slack) × velocity.",
+            },
+            {
+              q: "A shaped charge jet of length 0.8 m strikes a target. If the density of the jet is 9 times the density of the target material, what is the approximate penetration length?",
+              o: ["2.4 m", "3 m", "1.8 m", "1.2 m"],
+              a: 0,
+              e: "Hydrodynamic penetration Depth = Jet_Length × √(Density_Jet / Density_Target). 0.8 × √9 = 0.8 × 3 = 2.4 m.",
+            },
+            {
+              q: "Which one of the following is true about energy utilization in internal source weapon?",
+              o: [
+                "30% of energy is loss in to muzzle gas",
+                "30% of energy is dissipate in form of heat energy",
+                "30% of energy is loss in heat and muzzle gas",
+                "30% of energy is used to recoil energy",
+              ],
+              a: 1,
+              e: "Roughly 30% of the energy from propellant combustion is transferred as heat into the gun barrel.",
+            },
+            {
+              q: "What is the primary purpose of demolition?",
+              o: ["To reduce the burning rate", "To increase aerodynamic stability", "To measure chamber pressure", "To deliberately destroy or remove structures and obstacles"],
+              a: 3,
+              e: "Demolition involves using explosives specifically to destroy infrastructure, obstacles, or equipment.",
+            },
+            {
+              q: "The difference between measured value and true value is called:",
+              o: ["Calibration", "Sensitivity", "Precision", "Error"],
+              a: 3,
+              e: "This is the mathematical definition of absolute measurement error.",
+            },
+            {
+              q: "The ability to interchange various parts of an assembly at the time of assembling or replacing is known as",
+              o: ["Fraction defective", "Interchangeability", "Selective assembly", "Magnification"],
+              a: 1,
+              e: "Interchangeability relies on standardized tolerances so that any part from a batch can fit seamlessly into an assembly.",
+            },
+            {
+              q: "A mass of 2 kg rotates at radius 0.5m with angular speed 50 rad/s. Find the centrifugal force",
+              o: ["5000N", "2500N", "1250N", "7500N"],
+              a: 1,
+              e: "Force = m × r × ω² = 2 × 0.5 × (50)² = 1 × 2500 = 2500 N.",
+            },
+            {
+              q: "Chromium is added to steel primarily to improve:",
+              o: ["Corrosion resistance and surface protection performance", "Electrical conductivity", "Material density reduction", "Thermal expansion"],
+              a: 0,
+              e: "Chromium forms a passive, self-healing oxide layer that prevents the underlying steel from rusting.",
+            },
+            {
+              q: "Exergy is a measure of:",
+              o: ["The total internal energy", "The amount of energy that is lost as heat", "The irreversibility", "The maximum useful work obtainable from a system"],
+              a: 3,
+              e: "Exergy represents the theoretical maximum work a system can perform as it reaches equilibrium with its environment.",
+            },
+            {
+              q: "Precision means:",
+              o: ["Consistency of repeated measurements", "Random guessing", "Instrument color", "Exact true value"],
+              a: 0,
+              e: "Precision denotes the scatter or spread of multiple measurements taken under the exact same conditions.",
+            },
+            {
+              q: "The resistance against torsional deformation of a shaft is known as",
+              o: ["Shear rigidity", "Lateral rigidity", "Bending rigidity", "Torsional rigidity"],
+              a: 3,
+              e: "Torsional rigidity is the product of the modulus of rigidity (G) and the polar moment of inertia (J).",
+            },
+            {
+              q: "Which one of the following is external source weapon?",
+              o: ["Tommy gun", "Steven gun", "Chain gun", "Shot gun"],
+              a: 2,
+              e: "A chain gun uses an external electric motor to cycle the action, rather than relying on recoil or gas pressure.",
+            },
+            {
+              q: "Which mode of heat transfer requires no intervening material medium to transport thermal energy between two spatial locations?",
+              o: ["Pure conduction", "Natural convection", "Thermal radiation", "forced convection"],
+              a: 2,
+              e: "Thermal radiation travels via electromagnetic waves, allowing it to pass through perfect vacuums like space.",
+            },
+            {
+              q: "What type of stress is induced in a body subjected to two equal and opposite pulling forces?",
+              o: ["Compressive stress", "Bending stress", "Shear stress", "Tensile stress"],
+              a: 3,
+              e: "Pulling forces tend to elongate the material, inducing tension (tensile stress) across the cross-section.",
+            },
+            {
+              q: "Which of the following best defines imperfections in materials?",
+              o: [
+                "Imperfections are defects that occur at the atomic level within a material.",
+                "Imperfections refer to impurities.",
+                "Imperfections are irregularities or deviations from the ideal crystal structure in materials.",
+                "Imperfections are only present in crystalline materials.",
+              ],
+              a: 2,
+              e: "Material imperfections (point, line, area, or volume defects) are structural deviations from a perfectly ordered lattice.",
+            },
+            {
+              q: "Why are non-expanding bullets used in certain applications?",
+              o: [
+                "They are used where deep penetration is required due to minimal deformation",
+                "They are designed to explode on impact",
+                "They are used to increase fragmentation",
+                "They are designed to reduce penetration depth intentionally",
+              ],
+              a: 0,
+              e: "Full Metal Jacket (non-expanding) bullets hold their shape upon impact, allowing them to pierce deeply through barriers and flesh.",
+            },
+          ],
+        },
+      ];
+
+      function initChips() {
+        const cDiv = document.getElementById("filter-chips");
+        COURSES.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.className = "chip";
+          btn.dataset.f = c.course;
+          btn.textContent = c.course;
+          btn.onclick = () => applyFilter(c.course);
+          cDiv.appendChild(btn);
+        });
+        const resetBtn = document.createElement("button");
+        resetBtn.className = "chip";
+        resetBtn.textContent = "Reset Quiz";
+        resetBtn.onclick = resetQuiz;
+        cDiv.appendChild(resetBtn);
+      }
+
+      function buildQuiz() {
+        const list = document.getElementById("quiz");
+        list.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        let qCount = 1;
+
+        COURSES.forEach((c) => {
+          c.questions.forEach((q) => {
+            const card = document.createElement("div");
+            card.className = "q";
+            card.dataset.d = c.course;
+
+            const title = document.createElement("h3");
+            title.textContent = `[${c.course}] Q${qCount++}: ${q.q}`;
+            card.appendChild(title);
+
+            q.o.forEach((optText, j) => {
+              const btn = document.createElement("div");
+              btn.className = "opt";
+              btn.dataset.j = j;
+              btn.innerHTML = `<span class="mk"></span> ${String.fromCharCode(65 + j)}. ${optText}`;
+              btn.onclick = () => answer(card, btn, q.a, q.e);
+              card.appendChild(btn);
+            });
+
+            const verdict = document.createElement("div");
+            verdict.className = "verdict";
+            card.appendChild(verdict);
+
+            const expDiv = document.createElement("div");
+            expDiv.className = "exp";
+            expDiv.innerHTML = `<strong>Explanation:</strong> ${q.e}`;
+            card.appendChild(expDiv);
+
+            frag.appendChild(card);
+          });
+        });
+
+        list.appendChild(frag);
+        applyFilter("A");
+      }
+
+      function answer(card, btn, ans, exp) {
+        if (card.classList.contains("done")) return;
+        card.classList.add("done");
+
+        const picked = +btn.dataset.j;
+        let isCorrect = picked === ans;
+
+        card.querySelectorAll(".opt").forEach((o, j) => {
+          const mk = o.querySelector(".mk");
+          if (j === ans) {
+            o.classList.add("correct");
+            if (mk) mk.textContent = "✓ Correct —";
+          } else if (j === picked) {
+            o.classList.add("wrong");
+            if (mk) mk.textContent = "✗ Incorrect —";
+          }
+        });
+
+        let attempted = parseInt(document.getElementById("at").textContent) + 1;
+        let score = parseInt(document.getElementById("sc").textContent) + (isCorrect ? 1 : 0);
+
+        const v = card.querySelector(".verdict");
+        if (isCorrect) {
+          v.textContent = "✓ Correct";
+          v.classList.add("ok");
+        } else {
+          v.textContent = `✗ Incorrect — you chose ${String.fromCharCode(65 + picked)}`;
+          v.classList.add("bad");
+        }
+
+        card.querySelector(".exp").style.display = "block";
+        document.getElementById("sc").textContent = score;
+        document.getElementById("at").textContent = attempted;
+      }
+
+      function applyFilter(f) {
+        document.querySelectorAll(".chip").forEach((c) => {
+          if (c.dataset.f === f) c.classList.add("on");
+          else c.classList.remove("on");
+        });
+
+        document.querySelectorAll(".q").forEach((q) => {
+          q.style.display = f === "A" || q.dataset.d === f ? "block" : "none";
+        });
+      }
+
+      function resetQuiz() {
+        document.getElementById("sc").textContent = 0;
+        document.getElementById("at").textContent = 0;
+        buildQuiz();
+      }
+
+      window.onload = () => {
+        initChips();
+        buildQuiz();
+      };
+    </script>
+  </body>
+</html>
