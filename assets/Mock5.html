@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exit Exam 2026 — Comprehensive Mock Quiz (Max Capacity)</title>
+<style>
+:root{--navy:#16304f;--deep:#0e2138;--paper:#f7f3ea;--card:#fff;--ink:#22272e;--ok:#1e7d4e;--bad:#b3261e;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:var(--paper);color:var(--ink);line-height:1.4}
+header{background:linear-gradient(135deg,var(--deep),var(--navy));color:#fff;padding:20px;text-align:center;}
+.stats{font-size:1.2rem;margin-top:10px;}
+.chips{display:flex;gap:8px;justify-content:center;margin:15px;flex-wrap:wrap;}
+.chip{padding:6px 12px;border-radius:15px;background:#e5e7eb;cursor:pointer;border:none;font-weight:bold;font-size:0.9rem;}
+.chip:hover{background:#d1d5db;}
+.chip.on{background:var(--navy);color:#fff;}
+#quiz{max-width:900px;margin:0 auto;padding:15px;}
+.q{background:var(--card);padding:15px;margin-bottom:15px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+.q h3{margin-bottom:10px;color:var(--deep); font-size: 1.05rem;}
+.opt{display:block;padding:10px;margin:5px 0;background:#f3f4f6;border-radius:4px;cursor:pointer;border:1px solid transparent; font-size:0.95rem;}
+.opt:hover{background:#e5e7eb;}
+.opt.correct{background:#d1fae5;border-color:#10b981;}
+.opt.wrong{background:#fee2e2;border-color:#ef4444;}
+.mk{font-weight:bold;margin-right:5px;}
+.verdict{margin-top:8px;font-weight:bold;font-size:0.95rem;}
+.verdict.ok{color:var(--ok);}
+.verdict.bad{color:var(--bad);}
+.exp{margin-top:10px;padding:10px;background:#e0f2fe;border-left:4px solid #0284c7;display:none;font-size:0.9rem;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exit Exam 2026 — Master Mock Quiz</h1>
+  <div class="stats">Score: <span id="sc">0</span> / <span id="at">0</span></div>
+</header>
+
+<div class="chips" id="filter-chips">
+  <button class="chip on" data-f="A" onclick="applyFilter('A')">All Courses</button>
+</div>
+
+<div id="quiz"></div>
+
+<script>
+// Heavily compressed to fit maximum questions from the newly uploaded files
+const COURSES = [
+  {
+    course: "Design of Machine Elements",
+    questions: [
+      {q:"Which of the following best describes the toughness of a material?",o:["Ability to resist fracture under high impact loads","Ability to resist deformation under stress","Ability to be rolled or hammered into thin sheets","Ability to absorb energy and withstand shock and impact loads"],a:3,e:"Toughness is the total energy absorbed before fracture. A is impact strength, B is stiffness/hardness, C is malleability."},
+      {q:"Which of the following best describes creep in materials?",o:["Sudden failure under impact loading","Gradual deformation under constant stress over time","Ability to return to original shape after unloading","Resistance to surface wear"],a:1,e:"Creep is time-dependent plastic deformation under static load. A is impact failure, C is elasticity, D is hardness."},
+      {q:"The stress ratio R for Completely reversed loading in fatigue failure is:",o:["R=-1","R=0","R=1","R=0.5"],a:0,e:"Completely reversed means min stress = -max stress, so R = min/max = -1."},
+      {q:"For same outer diameter, a hollow shaft compared to a solid shaft has:",o:["Less strength and more weight","More strength and same weight","Less weight and nearly equal strength","More weight and less strength"],a:2,e:"The core carries very little shear stress. Removing it saves weight with minimal strength loss."},
+      {q:"The resistance against torsional deformation of a shaft is known as:",o:["Shear rigidity","Lateral rigidity","Bending rigidity","Torsional rigidity"],a:3,e:"Torsional rigidity (GJ) resists twisting. Shear/lateral/bending apply to different loading axes."},
+      {q:"A solid circular shaft transmits 25 kW power at 200 rpm. If the allowable shear stress is 50 MPa, determine the diameter.",o:["32 mm","40 mm","50 mm","55 mm"],a:2,e:"T = P/(2πN/60) = 1193.6 Nm. τ = 16T/(πd³). d = 49.5mm ≈ 50mm."},
+      {q:"The primary function of a key in a shaft coupling is to:",o:["Increase shaft speed","Prevent power loss","Transmit torque between shaft and hub","Reduce vibration"],a:2,e:"A key locks the shaft and hub together rotationally to transmit torque."},
+      {q:"The main advantage of splines over keys/keyed shafts is:",o:["Lower manufacturing cost","Better load distribution and higher torque transmission","Reduced shaft strength","Increased vibration"],a:1,e:"Splines distribute the load across multiple teeth, reducing stress concentrations compared to a single keyway."},
+      {q:"Failure of riveted joints due to tensile stresses in the main plates is known as:",o:["Tearing of the plate at an edge","Shearing of the rivets","Crushing of the plate or rivets","Tearing of the plate across a row of rivets"],a:3,e:"Tensile load pulls the plates apart, causing tearing along the weakest cross-section (the row of holes)."},
+      {q:"In a thin cylindrical pressure vessel, the hoop stress is:",o:["Equal to longitudinal stress","Half of longitudinal stress","Twice the longitudinal stress","Four times the longitudinal stress"],a:2,e:"Hoop stress (PD/2t) is twice the longitudinal stress (PD/4t)."},
+      {q:"Increasing the mean coil diameter of a spring will:",o:["Decrease deflection","Increase deflection","Keep deflection constant","Eliminate stress"],a:1,e:"Deflection is proportional to D³. A larger diameter makes the spring much more flexible."},
+      {q:"A belt transmits power where tight side tension is 500 N, slack side tension is 200 N, and belt velocity is 3 m/s. What is the power transmitted?",o:["600 W","700 W","900 W","1000 W"],a:2,e:"Power = (T1 - T2) * v = (500 - 200) * 3 = 300 * 3 = 900 W."}
+    ]
+  },
+  {
+    course: "Measurement & Quality Control",
+    questions: [
+      {q:"How is the final correct reading calculated when there is a positive zero error?",o:["Final reading = observed reading +zero error","Final reading = observed reading - zero error","Final reading = observed reading x zero error","Final reading = zero error- observed reading"],a:1,e:"Positive zero error means it reads higher than it should. You must subtract the error."},
+      {q:"What is meant by roughness?",o:["Minute succession of hills of different height","Minute succession of valleys and hills of different height and varied spacing","Minute succession of valleys and hills of same height and same gap","Minute succession of valleys of different depth"],a:1,e:"Roughness consists of the fine, irregular micro-deviations on a machined surface."},
+      {q:"Bevel protractor is used for:",o:["Angular measurements","Linear measurements","Height measurements","Flatness measurement"],a:0,e:"A bevel protractor measures angles precisely using a vernier scale."},
+      {q:"The difference in between maximum and minimum size which can be measured by the instrument is known as:",o:["Least count","Range","Calibration","Limit"],a:1,e:"Range defines the operational limits. Least count is the smallest readable value."},
+      {q:"A hole is specified as 25.000 mm to 24.990 mm and a shaft is specified as 25.010 mm to 25.020 mm. Type of fit:",o:["Clearance Fit","Transition Fit","Interference Fit","Loose Fit"],a:2,e:"The smallest shaft (25.010) is larger than the largest hole (25.000). Force is required to assemble."},
+      {q:"Statistical Quality Control uses:",o:["Painting methods","Statistical techniques","Welding tools","Electrical circuits"],a:1,e:"SQC relies on statistics to monitor and control processes."},
+      {q:"Which chart is used for monitoring averages?",o:["R-chart","X-chart","p-chart","c-chart"],a:1,e:"X-bar chart monitors the mean (average), R-chart monitors the range (variability)."},
+      {q:"Process Capability (Cp) given USL = 60, LSL = 40, σ = 5:",o:["0.67","1.00","1.33","2.00"],a:0,e:"Cp = (USL - LSL) / 6σ = (60 - 40) / (6 * 5) = 20 / 30 = 0.67."},
+      {q:"What is Range value for data given below: 20, 25, 15, 30, 10",o:["10","15","20","25"],a:2,e:"Range = Highest - Lowest = 30 - 10 = 20."}
+    ]
+  },
+  {
+    course: "Thermodynamics",
+    questions: [
+      {q:"In the equation Q - W = ΔU; what does W represent?",o:["Network done by the system","Network done on the system","Power output","Power input"],a:0,e:"W represents the work done BY the system. Work done ON the system would be negative."},
+      {q:"In a closed system analysis, the boundary work during a constant volume (isochoric) process is:",o:["Maximum","Minimum","Zero","Negative"],a:2,e:"Work = ∫P dV. Since volume is constant, dV = 0, so boundary work is zero."},
+      {q:"Which one violates the Kelvin-Plank statement?",o:["A totally reversible heat engine","A heat engine with 100% thermal efficiency","A device which generates power without any source","A device which transfers heat from low to high temperature without work"],a:1,e:"Kelvin-Planck states no heat engine can have 100% thermal efficiency because some heat must be rejected to a low-temperature sink."},
+      {q:"An ideal Carnot heat engine operates between reservoirs at temperature of 20°C and 200°C. If 10kW of power is produced, the rate heat addition is:",o:["40kW","26kW","30kW","11kW"],a:1,e:"Efficiency = 1 - (293/473) = 0.3805. Q_in = Power / Efficiency = 10 / 0.3805 = 26.28 kW."},
+      {q:"A refrigerator that operates under the Carnot cycle has a COP of 4.5 and removes heat at -17°C. What is the room temperature?",o:["-2.67°C","40°C","20°C","17°C"],a:1,e:"COP_R = TL / (TH - TL). 4.5 = 256 / (TH - 256). 4.5(TH - 256) = 256. TH = 312.8 K = 39.8°C ≈ 40°C."},
+      {q:"When heat is added to a system, the entropy of the system:",o:["Decreases","Remains unchanged","Increases","Becomes zero"],a:2,e:"Entropy change dS = dQ/T. Adding heat (positive dQ) increases entropy."},
+      {q:"Exergy is a measure of:",o:["The irreversibility of a process","The amount of energy that is lost as heat","The maximum useful work obtainable from a system","The total internal energy of a system"],a:2,e:"Exergy represents the availability or theoretical maximum useful work a system can perform relative to its environment."}
+    ]
+  },
+  {
+    course: "Fluid Mechanics",
+    questions: [
+      {q:"Which of the following correctly distinguishes fluid statics from fluid dynamics?",o:["Fluid statics deal with fluids in motion, while fluid dynamics deal with fluids at rest.","Fluid statics deal with fluids at rest, while fluid dynamics deal with fluids in motion.","Fluid statics deal only with gases, while fluid dynamics deal only with liquids.","Fluid statics ignores pressure, while fluid dynamics consider pressure."],a:1,e:"Statics is the study of fluids at rest. Dynamics is the study of fluids in motion."},
+      {q:"Which of the following properties is often specified for a liquid, that is the ratio of its density to the density of water?",o:["Specific weight","Specific volume","Specific gravity","Density"],a:2,e:"Specific gravity is a dimensionless ratio of a fluid's density to a reference density (usually water)."},
+      {q:"According to Bernoulli's Equation, energy in flow is conserved in:",o:["Viscous flow","Compressible flow","Ideal flow","Turbulent flow"],a:2,e:"Bernoulli assumes an ideal, inviscid (frictionless), incompressible fluid."},
+      {q:"Fluid flow separation occurs in region of:",o:["Favorable pressure gradient","Adverse pressure gradient","Pressure gradient is less than Zero","Pressure gradient is Zero"],a:1,e:"Separation occurs when fluid loses momentum against an adverse (increasing) pressure gradient, detaching from the surface."},
+      {q:"In flow through a straight, smooth pipe, the critical diameter Reynolds number for transition to turbulence is generally taken to be:",o:["1500","2300","5000","15,000"],a:1,e:"Re = 2300 is universally accepted as the critical threshold where internal pipe flow transitions from laminar to turbulent."},
+      {q:"What is the hydraulic diameter of a rectangular duct whose cross section is 1 m by 25 cm?",o:["25 cm","40 cm","50 cm","75 cm"],a:1,e:"Dh = 4A/P = 4(1 * 0.25) / (2 * (1 + 0.25)) = 1 / 2.5 = 0.4 m = 40 cm."},
+      {q:"Two parallel plates, one moving at 4 m/s and the other fixed, are separated by a 5mm thick layer of oil of specific gravity 0.80 and kinematic viscosity 1.25x10-4 m2/s. What is the average shear stress?",o:["80 Pa","100 Pa","160 Pa","800 Pa"],a:0,e:"ρ = 800 kg/m³. μ = v*ρ = 1.25e-4 * 800 = 0.1 Pa.s. τ = μ(V/h) = 0.1 * (4 / 0.005) = 80 Pa."},
+      {q:"Water flows steadily through a pipe that splits into two branches. The inlet diameter is 10 cm with velocity 4 m/s. One outlet branch is 6 cm in diameter and has velocity 5 m/s. What is the velocity in the second branch with 4 cm diameter?",o:["13.75 m/s","4.5 m/s","6.25 m/s","11.5 m/s"],a:0,e:"Q_in = Q1 + Q2. (10²)*4 = (6²)*5 + (4²)*V. 400 = 180 + 16V. 16V = 220. V = 13.75 m/s."},
+      {q:"Minor losses through valves, fittings, bends, and contractions are commonly modeled as proportional to:",o:["Total head","Static head","Velocity head","Pressure drop"],a:2,e:"Minor losses h_L = K(V²/2g), where V²/2g is the velocity head."}
+    ]
+  },
+  {
+    course: "Heat Transfer",
+    questions: [
+      {q:"Heat transfer takes place according to which of the following law?",o:["Newton’s second law of motion","First law of thermodynamics","Newton’s law of cooling","Second law of thermodynamics"],a:3,e:"The second law of thermodynamics dictates the direction of heat transfer (from hot to cold)."},
+      {q:"Identify the wrong statement:",o:["The process of heat transfer is an irreversible process","For heat exchange, a temperature gradient must exist","A material medium is not necessary for heat transmission","Heat flow doesn’t depend on temperature"],a:3,e:"Heat flow strictly depends on the temperature gradient. No gradient means no heat transfer."},
+      {q:"Fins are made as thin as possible to:",o:["reduce the total weight","accommodate more number of fins","increase the width for the same profile area","improve the flow of coolant around the fin"],a:1,e:"Thinner fins allow more fins to be placed in the same footprint, vastly increasing total convective surface area."},
+      {q:"A plane wall of thickness 0.2 m and thermal conductivity 15 W/m·K is subjected to steady one-dimensional heat conduction. The temperatures at the two surfaces are 150°C and 50°C. Determine the heat flux through the wall.",o:["3,750 W/m²","5,000 W/m²","7,500 W/m²","15,000 W/m²"],a:2,e:"q'' = k(T1-T2)/L = 15(150-50)/0.2 = 15(100)/0.2 = 7500 W/m²."},
+      {q:"A long cylindrical pipe with inner radius r1 = 0.05m and outer radius r2 = 0.10m. The inner and outer surface temperatures are 200°C and 100°C. k = 20 W/m·K. Determine the rate of heat transfer per meter length.",o:["9,060 W/m","12,570 W/m","18,120 W/m","25,140 W/m"],a:2,e:"Q/L = 2πk(T1-T2) / ln(r2/r1) = 2π(20)(100) / ln(2) = 12566 / 0.693 = 18128 W/m."},
+      {q:"The Prandtl number represents the ratio of:",o:["Inertial forces to viscous forces","Momentum diffusivity to thermal diffusivity","Buoyancy forces to viscous forces","Convective heat transfer to conductive heat transfer"],a:1,e:"Pr = v / α (kinematic viscosity over thermal diffusivity)."},
+      {q:"What is the physical significance of the Nusselt number in convection heat transfer?",o:["It represents the ratio of inertial force to viscous force","It represents the ratio of conductive heat transfer to thermal energy storage","It represents the ratio of convective heat transfer to conductive heat transfer","It represents the ratio of buoyancy force to viscous force"],a:2,e:"Nusselt number (Nu = hL/k) compares convective heat transfer to pure conduction across the same fluid layer."},
+      {q:"Which type of heat exchanger arrangement generally provides the highest heat transfer effectiveness?",o:["Parallel flow heat exchanger","Counterflow heat exchanger","Crossflow heat exchanger","Shell and tube heat exchanger with insulated shell"],a:1,e:"Counterflow maintains the highest and most uniform temperature differential (LMTD) along the entire length."}
+    ]
+  }
+];
+
+function initChips() {
+  const cDiv = document.getElementById('filter-chips');
+  COURSES.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.dataset.f = c.course;
+    btn.textContent = c.course;
+    btn.onclick = () => applyFilter(c.course);
+    cDiv.appendChild(btn);
+  });
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'chip';
+  resetBtn.textContent = '↻ Reset Quiz';
+  resetBtn.style.background = '#6b7280';
+  resetBtn.style.color = '#fff';
+  resetBtn.onclick = resetQuiz;
+  cDiv.appendChild(resetBtn);
+}
+
+function buildQuiz() {
+  const list = document.getElementById('quiz');
+  list.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  let qCount = 1;
+
+  COURSES.forEach((c) => {
+    c.questions.forEach((q) => {
+      const card = document.createElement('div');
+      card.className = 'q';
+      card.dataset.d = c.course;
+
+      const title = document.createElement('h3');
+      title.textContent = `[${c.course}] Q${qCount++}: ${q.q}`;
+      card.appendChild(title);
+
+      q.o.forEach((optText, j) => {
+        const btn = document.createElement('div');
+        btn.className = 'opt';
+        btn.dataset.j = j;
+        btn.innerHTML = `<span class="mk"></span> ${String.fromCharCode(65 + j)}. ${optText}`;
+        btn.onclick = () => answer(card, btn, q.a, q.e);
+        card.appendChild(btn);
+      });
+
+      const verdict = document.createElement('div');
+      verdict.className = 'verdict';
+      card.appendChild(verdict);
+      
+      const expDiv = document.createElement('div');
+      expDiv.className = 'exp';
+      expDiv.innerHTML = `<strong>Explanation:</strong> ${q.e}`;
+      card.appendChild(expDiv);
+
+      frag.appendChild(card);
+    });
+  });
+
+  list.appendChild(frag);
+  applyFilter('A');
+}
+
+function answer(card, btn, ans, exp) {
+  if (card.classList.contains('done')) return;
+  card.classList.add('done');
+
+  const picked = +btn.dataset.j;
+  let isCorrect = (picked === ans);
+  
+  card.querySelectorAll('.opt').forEach((o, j) => {
+    const mk = o.querySelector('.mk');
+    if (j === ans) {
+      o.classList.add('correct');
+      if (mk) mk.textContent = '✓ Correct —';
+    } else if (j === picked) {
+      o.classList.add('wrong');
+      if (mk) mk.textContent = '✗ Incorrect —';
+    }
+  });
+
+  let attempted = parseInt(document.getElementById('at').textContent) + 1;
+  let score = parseInt(document.getElementById('sc').textContent) + (isCorrect ? 1 : 0);
+
+  const v = card.querySelector('.verdict');
+  if (isCorrect) {
+    v.textContent = '✓ Correct';
+    v.classList.add('ok');
+  } else {
+    v.textContent = `✗ Incorrect — you chose ${String.fromCharCode(65 + picked)}`;
+    v.classList.add('bad');
+  }
+
+  card.querySelector('.exp').style.display = 'block';
+  document.getElementById('sc').textContent = score;
+  document.getElementById('at').textContent = attempted;
+}
+
+function applyFilter(f) {
+  document.querySelectorAll('.chip').forEach(c => {
+    if(c.dataset.f === f) c.classList.add('on');
+    else c.classList.remove('on');
+  });
+
+  document.querySelectorAll('.q').forEach(q => {
+    q.style.display = (f === 'A' || q.dataset.d === f) ? 'block' : 'none';
+  });
+}
+
+function resetQuiz() {
+  document.getElementById('sc').textContent = 0;
+  document.getElementById('at').textContent = 0;
+  buildQuiz();
+}
+
+window.onload = () => {
+  initChips();
+  buildQuiz();
+};
+</script>
+
+</body>
+</html>
